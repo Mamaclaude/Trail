@@ -1,110 +1,127 @@
 'use strict';
 
-// ===== Skills tag input =====
+// ─── Skills tag input ─────────────────────────────────────────
 const skillInput   = document.getElementById('skillInput');
 const addSkillBtn  = document.getElementById('addSkillBtn');
 const skillTags    = document.getElementById('skillTags');
 const skillsHidden = document.getElementById('skillsHidden');
-const skillsError  = document.getElementById('skillsError');
+const skillsField  = document.getElementById('skillsField');
 let skills = [];
 
 function renderSkills() {
   skillTags.innerHTML = '';
-  skills.forEach((skill, i) => {
+  skills.forEach((s, i) => {
     const tag = document.createElement('span');
     tag.className = 'skill-tag';
-    tag.innerHTML = `${escapeHtml(skill)}<button type="button" aria-label="Remove ${escapeHtml(skill)}">&times;</button>`;
-    tag.querySelector('button').addEventListener('click', () => removeSkill(i));
+    tag.innerHTML = `${esc(s)}<button type="button" aria-label="Remove ${esc(s)}">&times;</button>`;
+    tag.querySelector('button').addEventListener('click', () => { skills.splice(i, 1); renderSkills(); });
     skillTags.appendChild(tag);
   });
   skillsHidden.value = skills.join(',');
 }
 
-function addSkill(value) {
-  const trimmed = value.trim().replace(/,$/, '').trim();
-  if (!trimmed) return;
-  const tokens = trimmed.split(',').map(s => s.trim()).filter(Boolean);
-  tokens.forEach(token => {
-    if (!skills.includes(token) && token.length <= 60) {
-      skills.push(token);
-    }
+function addSkill(raw) {
+  raw.split(',').map(s => s.trim()).filter(Boolean).forEach(s => {
+    if (s.length <= 60 && !skills.includes(s)) skills.push(s);
   });
   skillInput.value = '';
   renderSkills();
-  // clear error if we have skills
-  if (skills.length > 0) {
-    skillInput.closest('.field').classList.remove('invalid');
-  }
-}
-
-function removeSkill(index) {
-  skills.splice(index, 1);
-  renderSkills();
+  if (skills.length) skillsField.classList.remove('invalid');
 }
 
 addSkillBtn.addEventListener('click', () => addSkill(skillInput.value));
 
 skillInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter' || e.key === ',') {
-    e.preventDefault();
-    addSkill(skillInput.value);
-  }
-  if (e.key === 'Backspace' && skillInput.value === '' && skills.length > 0) {
-    removeSkill(skills.length - 1);
+  if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addSkill(skillInput.value); }
+  if (e.key === 'Backspace' && !skillInput.value && skills.length) {
+    skills.pop(); renderSkills();
   }
 });
+skillInput.addEventListener('blur', () => { if (skillInput.value.trim()) addSkill(skillInput.value); });
 
-skillInput.addEventListener('blur', () => {
-  if (skillInput.value.trim()) addSkill(skillInput.value);
-});
-
-// ===== Character counters =====
-function setupCharCount(textareaId, countId, max) {
-  const ta    = document.getElementById(textareaId);
-  const count = document.getElementById(countId);
+// ─── Character counters ───────────────────────────────────────
+function charCount(taId, spanId, max) {
+  const ta = document.getElementById(taId);
+  const sp = document.getElementById(spanId);
   ta.setAttribute('maxlength', max);
   ta.addEventListener('input', () => {
-    count.textContent = ta.value.length;
-    if (ta.value.length > max * 0.9) count.style.color = '#EF4444';
-    else count.style.color = '';
+    const n = ta.value.length;
+    sp.textContent = n;
+    sp.parentElement.classList.toggle('over', n > max * 0.9);
   });
 }
-setupCharCount('jobDescription', 'descCount', 5000);
-setupCharCount('requirements',   'reqCount',  3000);
+charCount('jobDescription', 'descCount', 5000);
+charCount('requirements',   'reqCount',  3000);
 
-// ===== Apply method conditional fields =====
+// ─── Apply method conditional fields ─────────────────────────
 const applyMethodRadios = document.querySelectorAll('input[name="applyMethod"]');
 const applyEmailField   = document.getElementById('applyEmailField');
 const applyLinkField    = document.getElementById('applyLinkField');
 const applyEmail        = document.getElementById('applyEmail');
 const applyLink         = document.getElementById('applyLink');
 
-applyMethodRadios.forEach(radio => {
-  radio.addEventListener('change', () => {
-    applyEmailField.style.display = radio.value === 'email'  ? '' : 'none';
-    applyLinkField.style.display  = radio.value === 'link'   ? '' : 'none';
-    applyEmail.required = radio.value === 'email';
-    applyLink.required  = radio.value === 'link';
-    // clear conditional errors
-    applyEmailField.querySelector('.field') && applyEmailField.classList.remove('invalid');
-    applyLinkField.querySelector('.field')  && applyLinkField.classList.remove('invalid');
-    document.getElementById('applyMethodError').style.display = 'none';
+applyMethodRadios.forEach(r => r.addEventListener('change', () => {
+  const v = r.value;
+  applyEmailField.style.display = v === 'email' ? '' : 'none';
+  applyLinkField.style.display  = v === 'link'  ? '' : 'none';
+  applyEmail.required = v === 'email';
+  applyLink.required  = v === 'link';
+  applyEmailField.classList.remove('invalid');
+  applyLinkField.classList.remove('invalid');
+  document.getElementById('applyMethodError').style.display = 'none';
+}));
+
+// ─── Sidebar scroll tracking ──────────────────────────────────
+const sections  = document.querySelectorAll('.fs');
+const stepItems = document.querySelectorAll('.step-item');
+const stepNumEl = document.getElementById('currentStepNum');
+
+function setActiveStep(idx) {
+  stepItems.forEach((item, i) => {
+    item.classList.remove('active', 'done');
+    if (i < idx)      item.classList.add('done');
+    else if (i === idx) item.classList.add('active');
   });
+  if (stepNumEl) stepNumEl.textContent = idx + 1;
+}
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const i = Array.from(sections).indexOf(e.target);
+      if (i !== -1) setActiveStep(i);
+    }
+  });
+}, { rootMargin: '-25% 0px -60% 0px', threshold: 0 });
+
+sections.forEach(s => obs.observe(s));
+
+// ─── Save draft ───────────────────────────────────────────────
+const saveDraftBtn = document.getElementById('saveDraftBtn');
+saveDraftBtn.addEventListener('click', () => {
+  const orig = saveDraftBtn.textContent;
+  saveDraftBtn.textContent = 'Saved ✓';
+  saveDraftBtn.classList.add('saved');
+  setTimeout(() => {
+    saveDraftBtn.textContent = orig;
+    saveDraftBtn.classList.remove('saved');
+  }, 2000);
 });
 
-// ===== Validation =====
+// ─── Validation ───────────────────────────────────────────────
 function validateField(field) {
-  const input = field.querySelector('input, select, textarea');
+  const input = field.querySelector('input:not([type="hidden"]):not([type="radio"]), select, textarea');
   if (!input) return true;
+
   let valid = input.checkValidity();
 
-  // Extra checks
   if (valid && input.id === 'salaryMax') {
-    const min = parseFloat(document.getElementById('salaryMin').value);
-    const max = parseFloat(input.value);
-    if (!isNaN(min) && !isNaN(max) && max < min) {
+    const mn = parseFloat(document.getElementById('salaryMin').value);
+    const mx = parseFloat(input.value);
+    if (!isNaN(mn) && !isNaN(mx) && mx < mn) {
       valid = false;
-      field.querySelector('.error-msg').textContent = 'Max salary must be ≥ min salary.';
+      const e = document.getElementById('salaryErr');
+      if (e) e.textContent = 'Max must be ≥ min salary';
     }
   }
   if (valid && input.id === 'jobDescription' && input.value.trim().length < 50) valid = false;
@@ -115,54 +132,49 @@ function validateField(field) {
 }
 
 function validateSkills() {
-  const hasSkills = skills.length > 0;
-  skillInput.closest('.field').classList.toggle('invalid', !hasSkills);
-  return hasSkills;
+  const ok = skills.length > 0;
+  skillsField.classList.toggle('invalid', !ok);
+  return ok;
 }
 
 function validateApplyMethod() {
-  const selected = document.querySelector('input[name="applyMethod"]:checked');
+  const sel = document.querySelector('input[name="applyMethod"]:checked');
   const err = document.getElementById('applyMethodError');
-  if (!selected) {
-    err.style.display = 'flex';
-    return false;
-  }
-  err.style.display = 'none';
-  return true;
+  const ok  = !!sel;
+  err.style.display = ok ? 'none' : 'flex';
+  return ok;
 }
 
-function validateForm() {
-  let valid = true;
-  // All required inputs/selects/textareas in individual .field wrappers
-  document.querySelectorAll('.field').forEach(field => {
-    const input = field.querySelector('input:not([type="radio"]):not([type="hidden"]), select, textarea');
-    if (!input) return;
-    if (!validateField(field)) valid = false;
+function validateAll() {
+  let ok = true;
+  document.querySelectorAll('.field').forEach(f => {
+    const inp = f.querySelector('input:not([type="hidden"]):not([type="radio"]), select, textarea');
+    if (inp && !validateField(f)) ok = false;
   });
-  if (!validateSkills())       valid = false;
-  if (!validateApplyMethod())  valid = false;
-  return valid;
+  if (!validateSkills())      ok = false;
+  if (!validateApplyMethod()) ok = false;
+  return ok;
 }
 
-// Inline validation on blur
-document.querySelectorAll('input, select, textarea').forEach(el => {
+// Inline blur/input validation
+document.querySelectorAll('input:not([type="radio"]):not([type="hidden"]), select, textarea').forEach(el => {
   el.addEventListener('blur', () => {
-    const field = el.closest('.field');
-    if (field && !el.name.startsWith('applyMethod')) validateField(field);
+    const f = el.closest('.field');
+    if (f) validateField(f);
   });
   el.addEventListener('input', () => {
-    const field = el.closest('.field');
-    if (field && field.classList.contains('invalid')) validateField(field);
+    const f = el.closest('.field');
+    if (f && f.classList.contains('invalid')) validateField(f);
   });
 });
 
-// ===== Preview =====
-const previewBtn     = document.getElementById('previewBtn');
-const previewModal   = document.getElementById('previewModal');
-const closeModal     = document.getElementById('closeModal');
-const closeModalBtn  = document.getElementById('closeModalBtn');
-const confirmPublish = document.getElementById('confirmPublish');
-const previewContent = document.getElementById('previewContent');
+// ─── Preview ──────────────────────────────────────────────────
+const previewBtn    = document.getElementById('previewBtn');
+const previewModal  = document.getElementById('previewModal');
+const closeModal    = document.getElementById('closeModal');
+const closeModalBtn = document.getElementById('closeModalBtn');
+const confirmPubl   = document.getElementById('confirmPublish');
+const previewBody   = document.getElementById('previewContent');
 
 previewBtn.addEventListener('click', () => {
   buildPreview();
@@ -180,44 +192,45 @@ previewModal.addEventListener('click', e => { if (e.target === previewModal) clo
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !previewModal.hidden) closePreview(); });
 
 function buildPreview() {
-  const v = getFormValues();
+  const v = vals();
   const salary = v.salaryMin && v.salaryMax
-    ? `$${Number(v.salaryMin).toLocaleString()} – $${Number(v.salaryMax).toLocaleString()}`
-    : v.salaryMin ? `$${Number(v.salaryMin).toLocaleString()}+` : 'Not specified';
+    ? `$${fmt(v.salaryMin)} – $${fmt(v.salaryMax)} / yr`
+    : v.salaryMin ? `$${fmt(v.salaryMin)}+ / yr` : null;
 
-  const badges = [v.jobType, v.workMode, v.experienceLevel, v.industry]
+  const chips = [v.jobType, v.workMode, v.experienceLevel, v.industry]
     .filter(Boolean)
-    .map(b => `<span class="preview-badge">${escapeHtml(b)}</span>`)
+    .map(c => `<span class="pv-chip">${esc(c)}</span>`)
     .join('');
 
-  const skillsHtml = skills.length
-    ? skills.map(s => `<span class="preview-badge">${escapeHtml(s)}</span>`).join(' ')
-    : '<em>None added</em>';
+  const salaryChip = salary ? `<span class="pv-chip salary">${esc(salary)}</span>` : '';
 
-  previewContent.innerHTML = `
-    <div class="preview-job-title">${escapeHtml(v.jobTitle || 'Untitled Role')}</div>
-    <div style="color:var(--gray-500);font-size:.88rem">${escapeHtml(v.companyName || 'Your Company')} &bull; ${escapeHtml(v.location || 'Location TBD')}</div>
-    <div class="preview-meta">${badges}<span class="preview-badge" style="background:#ECFDF5;color:#065F46">${escapeHtml(salary)}</span></div>
-    ${v.applicationDeadline ? `<p style="font-size:.82rem;color:var(--gray-500);margin-bottom:16px">Apply by: <strong>${formatDate(v.applicationDeadline)}</strong></p>` : ''}
-    ${section('About the Role', v.jobDescription)}
-    ${section('Requirements',   v.requirements)}
-    ${v.benefits ? section('Benefits & Perks', v.benefits) : ''}
-    <div class="preview-section"><h3>Required Skills</h3><div class="preview-meta" style="margin:0">${skillsHtml}</div></div>
-    ${v.companyWebsite ? `<div class="preview-section"><h3>Company Website</h3><p><a href="${escapeHtml(v.companyWebsite)}" target="_blank" rel="noopener">${escapeHtml(v.companyWebsite)}</a></p></div>` : ''}
+  previewBody.innerHTML = `
+    <div class="pv-title">${esc(v.jobTitle || 'Untitled Role')}</div>
+    <div class="pv-company">
+      ${esc(v.companyName || 'Your Company')}
+      ${v.location ? ` &middot; ${esc(v.location)}` : ''}
+      ${v.companyWebsite ? ` &middot; <a href="${esc(v.companyWebsite)}" target="_blank" rel="noopener" style="color:inherit">${esc(v.companyWebsite)}</a>` : ''}
+    </div>
+    <div class="pv-chips">${chips}${salaryChip}</div>
+    ${v.applicationDeadline ? `<p style="font-size:12px;color:var(--ink-3);margin-bottom:16px">Deadline: <strong style="color:var(--ink-2)">${fmtDate(v.applicationDeadline)}</strong></p>` : ''}
+    <hr class="pv-divider"/>
+    ${pvBlock('About the role', v.jobDescription)}
+    ${pvBlock('Requirements',   v.requirements)}
+    ${pvBlock('Benefits & perks', v.benefits)}
+    ${skills.length ? `<div class="pv-block"><div class="pv-label">Required skills</div><div class="pv-chips" style="margin:0">${skills.map(s=>`<span class="pv-chip">${esc(s)}</span>`).join('')}</div></div>` : ''}
   `;
 }
 
-function section(title, text) {
+function pvBlock(label, text) {
   if (!text) return '';
-  return `<div class="preview-section"><h3>${title}</h3><p>${escapeHtml(text)}</p></div>`;
+  return `<div class="pv-block"><div class="pv-label">${label}</div><div class="pv-text">${esc(text)}</div></div>`;
 }
 
-function getFormValues() {
+function vals() {
   return {
     companyName:    document.getElementById('companyName').value,
     companyWebsite: document.getElementById('companyWebsite').value,
     industry:       document.getElementById('industry').value,
-    companySize:    document.getElementById('companySize').value,
     jobTitle:       document.getElementById('jobTitle').value,
     jobType:        document.getElementById('jobType').value,
     workMode:       document.getElementById('workMode').value,
@@ -232,21 +245,20 @@ function getFormValues() {
   };
 }
 
-// ===== Submit =====
-const form       = document.getElementById('jobForm');
-const submitBtn  = document.getElementById('submitBtn');
-const toast      = document.getElementById('successToast');
+// ─── Submit ───────────────────────────────────────────────────
+const form      = document.getElementById('jobForm');
+const submitBtn = document.getElementById('submitBtn');
+const toast     = document.getElementById('successToast');
 
-function submitForm() {
-  if (!validateForm()) {
-    const firstInvalid = document.querySelector('.field.invalid');
-    if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+function doSubmit() {
+  if (!validateAll()) {
+    const bad = document.querySelector('.field.invalid, [id="applyMethodError"][style*="flex"]');
+    if (bad) bad.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
   submitBtn.classList.add('loading');
   submitBtn.disabled = true;
 
-  // Simulate API call
   setTimeout(() => {
     submitBtn.classList.remove('loading');
     submitBtn.disabled = false;
@@ -256,34 +268,30 @@ function submitForm() {
     skills = [];
     renderSkills();
     document.querySelectorAll('.field.invalid').forEach(f => f.classList.remove('invalid'));
-    document.getElementById('descCount').textContent = '0';
-    document.getElementById('reqCount').textContent  = '0';
+    ['descCount','reqCount'].forEach(id => { document.getElementById(id).textContent = '0'; });
     applyEmailField.style.display = 'none';
     applyLinkField.style.display  = 'none';
+    setActiveStep(0);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, 1400);
 }
 
-form.addEventListener('submit', e => { e.preventDefault(); submitForm(); });
-confirmPublish.addEventListener('click', submitForm);
+form.addEventListener('submit', e => { e.preventDefault(); doSubmit(); });
+confirmPubl.addEventListener('click', doSubmit);
 
 function showToast() {
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 4000);
+  setTimeout(() => toast.classList.remove('show'), 3800);
 }
 
-// ===== Utilities =====
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+// ─── Utilities ────────────────────────────────────────────────
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
 }
-
-function formatDate(dateStr) {
-  if (!dateStr) return '';
-  const d = new Date(dateStr + 'T00:00:00');
-  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+function fmt(n) { return Number(n).toLocaleString(); }
+function fmtDate(d) {
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-US',
+    { year:'numeric', month:'long', day:'numeric' });
 }
