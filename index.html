@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Opening Form</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="page-header">
+      <div class="header-inner">
+        <div class="logo">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="32" height="32" rx="8" fill="#4F46E5"/>
+            <path d="M8 22V14l8-6 8 6v8H20v-5h-4v5H8z" fill="white"/>
+          </svg>
+          <span>TalentHub</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="form-container">
+        <div class="form-header">
+          <h1>Post a Job Opening</h1>
+          <p>Fill out the details below to publish a new job listing.</p>
+        </div>
+
+        <form id="jobForm" novalidate>
+
+          <!-- Section: Company Info -->
+          <section class="form-section">
+            <h2 class="section-title">
+              <span class="section-num">1</span>
+              Company Information
+            </h2>
+
+            <div class="form-grid two-col">
+              <div class="field">
+                <label for="companyName">Company Name <span class="req">*</span></label>
+                <input type="text" id="companyName" name="companyName" placeholder="e.g. Acme Corp" required />
+                <span class="error-msg">Please enter the company name.</span>
+              </div>
+              <div class="field">
+                <label for="companyWebsite">Company Website</label>
+                <input type="url" id="companyWebsite" name="companyWebsite" placeholder="https://example.com" />
+                <span class="error-msg">Please enter a valid URL.</span>
+              </div>
+            </div>
+
+            <div class="form-grid two-col">
+              <div class="field">
+                <label for="industry">Industry <span class="req">*</span></label>
+                <select id="industry" name="industry" required>
+                  <option value="">Select an industry</option>
+                  <option value="technology">Technology</option>
+                  <option value="finance">Finance &amp; Banking</option>
+                  <option value="healthcare">Healthcare</option>
+                  <option value="education">Education</option>
+                  <option value="retail">Retail &amp; E-commerce</option>
+                  <option value="manufacturing">Manufacturing</option>
+                  <option value="media">Media &amp; Entertainment</option>
+                  <option value="government">Government &amp; Public Sector</option>
+                  <option value="nonprofit">Non-profit</option>
+                  <option value="other">Other</option>
+                </select>
+                <span class="error-msg">Please select an industry.</span>
+              </div>
+              <div class="field">
+                <label for="companySize">Company Size <span class="req">*</span></label>
+                <select id="companySize" name="companySize" required>
+                  <option value="">Select size</option>
+                  <option value="1-10">1–10 employees</option>
+                  <option value="11-50">11–50 employees</option>
+                  <option value="51-200">51–200 employees</option>
+                  <option value="201-500">201–500 employees</option>
+                  <option value="501-1000">501–1,000 employees</option>
+                  <option value="1001+">1,001+ employees</option>
+                </select>
+                <span class="error-msg">Please select a company size.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section: Job Details -->
+          <section class="form-section">
+            <h2 class="section-title">
+              <span class="section-num">2</span>
+              Job Details
+            </h2>
+
+            <div class="field">
+              <label for="jobTitle">Job Title <span class="req">*</span></label>
+              <input type="text" id="jobTitle" name="jobTitle" placeholder="e.g. Senior Software Engineer" required />
+              <span class="error-msg">Please enter a job title.</span>
+            </div>
+
+            <div class="form-grid three-col">
+              <div class="field">
+                <label for="jobType">Employment Type <span class="req">*</span></label>
+                <select id="jobType" name="jobType" required>
+                  <option value="">Select type</option>
+                  <option value="full-time">Full-time</option>
+                  <option value="part-time">Part-time</option>
+                  <option value="contract">Contract</option>
+                  <option value="freelance">Freelance</option>
+                  <option value="internship">Internship</option>
+                </select>
+                <span class="error-msg">Please select an employment type.</span>
+              </div>
+              <div class="field">
+                <label for="workMode">Work Mode <span class="req">*</span></label>
+                <select id="workMode" name="workMode" required>
+                  <option value="">Select mode</option>
+                  <option value="on-site">On-site</option>
+                  <option value="remote">Remote</option>
+                  <option value="hybrid">Hybrid</option>
+                </select>
+                <span class="error-msg">Please select a work mode.</span>
+              </div>
+              <div class="field">
+                <label for="experienceLevel">Experience Level <span class="req">*</span></label>
+                <select id="experienceLevel" name="experienceLevel" required>
+                  <option value="">Select level</option>
+                  <option value="entry">Entry-level</option>
+                  <option value="mid">Mid-level</option>
+                  <option value="senior">Senior</option>
+                  <option value="lead">Lead / Principal</option>
+                  <option value="manager">Manager</option>
+                  <option value="director">Director+</option>
+                </select>
+                <span class="error-msg">Please select an experience level.</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="location">Location <span class="req">*</span></label>
+              <input type="text" id="location" name="location" placeholder="e.g. New York, NY or Remote (US)" required />
+              <span class="error-msg">Please enter a location.</span>
+            </div>
+
+            <div class="form-grid two-col">
+              <div class="field">
+                <label for="salaryMin">Salary Range (Min) <span class="req">*</span></label>
+                <div class="input-with-prefix">
+                  <span class="prefix">$</span>
+                  <input type="number" id="salaryMin" name="salaryMin" min="0" placeholder="60,000" required />
+                </div>
+                <span class="error-msg">Please enter a minimum salary.</span>
+              </div>
+              <div class="field">
+                <label for="salaryMax">Salary Range (Max) <span class="req">*</span></label>
+                <div class="input-with-prefix">
+                  <span class="prefix">$</span>
+                  <input type="number" id="salaryMax" name="salaryMax" min="0" placeholder="90,000" required />
+                </div>
+                <span class="error-msg">Please enter a maximum salary.</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="applicationDeadline">Application Deadline</label>
+              <input type="date" id="applicationDeadline" name="applicationDeadline" />
+            </div>
+          </section>
+
+          <!-- Section: Job Description -->
+          <section class="form-section">
+            <h2 class="section-title">
+              <span class="section-num">3</span>
+              Description &amp; Requirements
+            </h2>
+
+            <div class="field">
+              <label for="jobDescription">Job Description <span class="req">*</span></label>
+              <textarea id="jobDescription" name="jobDescription" rows="6"
+                placeholder="Describe the role, team, and day-to-day responsibilities..." required></textarea>
+              <div class="char-count"><span id="descCount">0</span> / 5000</div>
+              <span class="error-msg">Please enter a job description (min 50 characters).</span>
+            </div>
+
+            <div class="field">
+              <label for="requirements">Requirements <span class="req">*</span></label>
+              <textarea id="requirements" name="requirements" rows="5"
+                placeholder="List required qualifications, skills, and experience..." required></textarea>
+              <div class="char-count"><span id="reqCount">0</span> / 3000</div>
+              <span class="error-msg">Please enter job requirements (min 30 characters).</span>
+            </div>
+
+            <div class="field">
+              <label for="benefits">Benefits &amp; Perks</label>
+              <textarea id="benefits" name="benefits" rows="4"
+                placeholder="e.g. Health insurance, 401(k), flexible hours, unlimited PTO..."></textarea>
+            </div>
+
+            <div class="field">
+              <label>Required Skills <span class="req">*</span></label>
+              <div class="skills-input-wrapper">
+                <input type="text" id="skillInput" placeholder="Type a skill and press Enter or comma" autocomplete="off" />
+                <button type="button" id="addSkillBtn" class="btn-add-skill">Add</button>
+              </div>
+              <div id="skillTags" class="skill-tags" aria-live="polite"></div>
+              <input type="hidden" id="skillsHidden" name="skills" />
+              <span class="error-msg" id="skillsError">Please add at least one skill.</span>
+            </div>
+          </section>
+
+          <!-- Section: Application Process -->
+          <section class="form-section">
+            <h2 class="section-title">
+              <span class="section-num">4</span>
+              Application Process
+            </h2>
+
+            <div class="field">
+              <label for="applyMethod">How should candidates apply? <span class="req">*</span></label>
+              <div class="radio-group" role="radiogroup">
+                <label class="radio-card">
+                  <input type="radio" name="applyMethod" value="email" required />
+                  <span class="radio-content">
+                    <strong>Via Email</strong>
+                    <small>Receive applications directly</small>
+                  </span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="applyMethod" value="link" />
+                  <span class="radio-content">
+                    <strong>External Link</strong>
+                    <small>Redirect to your ATS/site</small>
+                  </span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="applyMethod" value="platform" />
+                  <span class="radio-content">
+                    <strong>On Platform</strong>
+                    <small>Collect applications here</small>
+                  </span>
+                </label>
+              </div>
+              <span class="error-msg" id="applyMethodError">Please select an application method.</span>
+            </div>
+
+            <div class="field" id="applyEmailField" style="display:none">
+              <label for="applyEmail">Application Email <span class="req">*</span></label>
+              <input type="email" id="applyEmail" name="applyEmail" placeholder="jobs@example.com" />
+              <span class="error-msg">Please enter a valid email address.</span>
+            </div>
+
+            <div class="field" id="applyLinkField" style="display:none">
+              <label for="applyLink">Application URL <span class="req">*</span></label>
+              <input type="url" id="applyLink" name="applyLink" placeholder="https://jobs.example.com/apply" />
+              <span class="error-msg">Please enter a valid URL.</span>
+            </div>
+
+            <div class="field">
+              <label for="contactName">Contact Person</label>
+              <input type="text" id="contactName" name="contactName" placeholder="Full name of the hiring manager" />
+            </div>
+          </section>
+
+          <!-- Submit -->
+          <div class="form-footer">
+            <p class="required-note"><span class="req">*</span> Indicates a required field</p>
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="previewBtn">Preview</button>
+              <button type="submit" class="btn btn-primary" id="submitBtn">
+                <span class="btn-label">Publish Job Opening</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <!-- Success Toast -->
+    <div id="successToast" class="toast toast-success" role="alert" aria-live="assertive">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#10B981"/><path d="M6 10l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Job opening published successfully!</span>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="previewModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="previewTitle" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="previewTitle">Job Posting Preview</h2>
+          <button type="button" class="modal-close" id="closeModal" aria-label="Close preview">&times;</button>
+        </div>
+        <div class="modal-body" id="previewContent"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="closeModalBtn">Edit</button>
+          <button type="button" class="btn btn-primary" id="confirmPublish">Publish Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
