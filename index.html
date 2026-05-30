@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX F1 Experience — Book Your Ultimate Race Day</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    /* ─────────────────────────────────────────
+       RESET & VARIABLES
+    ───────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-dark:      #050508;
+      --bg-card:      #0d0d14;
+      --bg-card2:     #111120;
+      --neon-red:     #ff1e00;
+      --neon-blue:    #00d4ff;
+      --neon-gold:    #ffd700;
+      --neon-green:   #00ff88;
+      --neon-purple:  #bf5fff;
+      --text-bright:  #ffffff;
+      --text-mid:     #b0b8cc;
+      --text-dim:     #5a6070;
+
+      /* team colours */
+      --redbull:      #1e3a8a;
+      --redbull-acc:  #dc2626;
+      --ferrari:      #dc2626;
+      --ferrari-acc:  #fbbf24;
+      --mercedes:     #94a3b8;
+      --mercedes-acc: #2dd4bf;
+      --mclaren:      #ea580c;
+      --mclaren-acc:  #1e3a8a;
+      --aston:        #064e3b;
+      --aston-acc:    #34d399;
+
+      --radius:       12px;
+      --transition:   0.35s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-bright);
+      overflow-x: hidden;
+    }
+
+    /* ─────────────────────────────────────────
+       SCROLLBAR
+    ───────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--neon-red); border-radius: 3px; }
+
+    /* ─────────────────────────────────────────
+       NAVBAR
+    ───────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 6%;
+      background: rgba(5,5,8,.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,30,0,.2);
+      transition: var(--transition);
+    }
+    nav.scrolled { padding: 12px 6%; }
+
+    .nav-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900; font-size: 1.5rem;
+      background: linear-gradient(90deg, var(--neon-red), var(--neon-gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: 3px;
+    }
+    .nav-logo span { color: var(--text-bright); -webkit-text-fill-color: var(--text-bright); }
+
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-family: 'Rajdhani', sans-serif; font-weight: 600;
+      font-size: .95rem; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--text-mid); text-decoration: none;
+      position: relative; padding-bottom: 4px;
+      transition: color var(--transition);
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 100%;
+      height: 2px; background: var(--neon-red);
+      transition: right var(--transition);
+    }
+    .nav-links a:hover { color: var(--text-bright); }
+    .nav-links a:hover::after { right: 0; }
+
+    .nav-cta {
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      font-size: .9rem; letter-spacing: 2px; text-transform: uppercase;
+      padding: 10px 24px; border-radius: 4px;
+      background: var(--neon-red); color: #fff;
+      border: none; cursor: pointer;
+      text-decoration: none;
+      clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+      transition: background var(--transition), transform var(--transition);
+    }
+    .nav-cta:hover { background: #ff4520; transform: translateY(-2px); }
+
+    /* hamburger */
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 26px; height: 2px; background: var(--text-bright); transition: var(--transition); }
+
+    /* ─────────────────────────────────────────
+       HERO
+    ───────────────────────────────────────── */
+    .hero {
+      position: relative; height: 100vh; min-height: 700px;
+      display: flex; align-items: center;
+      overflow: hidden;
+      background: radial-gradient(ellipse 80% 60% at 50% 100%, #1a0000 0%, var(--bg-dark) 70%);
+    }
+
+    /* checkered flag strip at bottom */
+    .hero::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 8px;
+      background-image:
+        repeating-conic-gradient(#fff 0% 25%, transparent 0% 50%);
+      background-size: 16px 16px;
+      opacity: .6;
+    }
+
+    /* particle canvas */
+    #particleCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+
+    /* speed lines */
+    .speed-lines {
+      position: absolute; inset: 0; z-index: 2; overflow: hidden;
+    }
+    .speed-line {
+      position: absolute;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,30,0,.5), transparent);
+      animation: speedLine 1.8s linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes speedLine {
+      0%   { opacity: 0; transform: translateX(-120%); }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { opacity: 0; transform: translateX(120%); }
+    }
+
+    /* F1 car SVG container */
+    .hero-car-track {
+      position: absolute; bottom: 10%; left: 0; right: 0;
+      height: 120px; z-index: 3; overflow: hidden;
+    }
+    .hero-car-wrap {
+      position: absolute; bottom: 0;
+      animation: carDrive 8s linear infinite;
+      width: 280px;
+    }
+    @keyframes carDrive {
+      0%   { left: -300px; }
+      100% { left: calc(100% + 300px); }
+    }
+
+    /* motion blur after car */
+    .hero-car-wrap::after {
+      content: '';
+      position: absolute; top: 50%; left: -120px;
+      width: 120px; height: 30px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, transparent, rgba(255,30,0,.3));
+      filter: blur(4px);
+    }
+
+    /* tire tracks */
+    .tire-track {
+      position: absolute; bottom: 8px; left: 0;
+      width: 100%; height: 4px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,.06) 0px, rgba(255,255,255,.06) 3px,
+        transparent 3px, transparent 12px
+      );
+    }
+
+    .hero-content {
+      position: relative; z-index: 10;
+      max-width: 900px; padding: 0 6%; padding-top: 80px;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Rajdhani', sans-serif; font-weight: 600;
+      font-size: .8rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--neon-red); border: 1px solid rgba(255,30,0,.4);
+      padding: 6px 16px; border-radius: 2px;
+      margin-bottom: 24px;
+      animation: fadeInDown .8s ease both;
+    }
+    .hero-badge i { animation: pulse 1.5s ease infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      animation: fadeInDown .9s .1s ease both;
+    }
+    .hero-title .line1 { display: block; color: var(--text-bright); }
+    .hero-title .line2 {
+      display: block;
+      background: linear-gradient(90deg, var(--neon-red) 0%, var(--neon-gold) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      margin-top: 20px; max-width: 560px;
+      font-family: 'Rajdhani', sans-serif; font-size: 1.2rem;
+      font-weight: 400; color: var(--text-mid); line-height: 1.6;
+      animation: fadeInDown 1s .2s ease both;
+    }
+
+    .hero-buttons {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      margin-top: 36px;
+      animation: fadeInDown 1s .35s ease both;
+    }
+    .btn-primary {
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      font-size: 1rem; letter-spacing: 2px; text-transform: uppercase;
+      padding: 16px 36px; border-radius: 4px;
+      background: linear-gradient(135deg, var(--neon-red), #c0000d);
+      color: #fff; border: none; cursor: pointer; text-decoration: none;
+      clip-path: polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+      position: relative; overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+      box-shadow: 0 4px 30px rgba(255,30,0,.4);
+    }
+    .btn-primary::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg,#ff4520, var(--neon-red));
+      opacity: 0; transition: opacity var(--transition);
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 40px rgba(255,30,0,.6); }
+    .btn-primary:hover::before { opacity: 1; }
+
+    .btn-secondary {
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      font-size: 1rem; letter-spacing: 2px; text-transform: uppercase;
+      padding: 15px 36px; border-radius: 4px;
+      background: transparent; color: var(--text-bright);
+      border: 1px solid rgba(255,255,255,.3); cursor: pointer; text-decoration: none;
+      clip-path: polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+      transition: all var(--transition);
+    }
+    .btn-secondary:hover {
+      border-color: var(--neon-blue); color: var(--neon-blue);
+      box-shadow: 0 0 20px rgba(0,212,255,.2);
+    }
+
+    /* lap timer */
+    .lap-timer {
+      position: absolute; top: 140px; right: 6%;
+      font-family: 'Orbitron', sans-serif;
+      background: rgba(0,0,0,.7);
+      border: 1px solid rgba(255,30,0,.4);
+      border-radius: 8px; padding: 16px 22px;
+      text-align: center; z-index: 10;
+      animation: fadeInRight 1s .5s ease both;
+      backdrop-filter: blur(10px);
+    }
+    .lap-timer-label {
+      font-size: .6rem; letter-spacing: 3px; color: var(--neon-red);
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    .lap-timer-time {
+      font-size: 1.6rem; font-weight: 700;
+      color: var(--neon-green);
+      text-shadow: 0 0 15px rgba(0,255,136,.5);
+      letter-spacing: 2px;
+    }
+    .lap-timer-delta {
+      font-size: .7rem; color: var(--neon-green);
+      margin-top: 4px; letter-spacing: 1px;
+    }
+
+    @keyframes fadeInDown { from{opacity:0;transform:translateY(-24px)} to{opacity:1;transform:none} }
+    @keyframes fadeInRight { from{opacity:0;transform:translateX(24px)} to{opacity:1;transform:none} }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+
+    /* scroll indicator */
+    .scroll-indicator {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      z-index: 10;
+      animation: fadeInUp 1s 1s ease both;
+    }
+    .scroll-indicator span {
+      font-family: 'Rajdhani', sans-serif; font-size: .75rem;
+      letter-spacing: 3px; text-transform: uppercase; color: var(--text-dim);
+    }
+    .scroll-arrow {
+      width: 24px; height: 24px; border-right: 2px solid var(--neon-red);
+      border-bottom: 2px solid var(--neon-red);
+      transform: rotate(45deg);
+      animation: scrollBounce 1.4s ease infinite;
+    }
+    @keyframes scrollBounce { 0%,100%{transform:rotate(45deg) translateY(0)} 50%{transform:rotate(45deg) translateY(6px)} }
+
+    /* ─────────────────────────────────────────
+       STATS
+    ───────────────────────────────────────── */
+    .stats {
+      background: var(--bg-card);
+      border-top: 1px solid rgba(255,30,0,.15);
+      border-bottom: 1px solid rgba(255,30,0,.15);
+      padding: 48px 6%;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    .stat-item {
+      text-align: center; padding: 20px;
+      border-right: 1px solid rgba(255,255,255,.06);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-number {
+      font-family: 'Orbitron', sans-serif; font-size: 2.8rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--neon-red), var(--neon-gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-suffix {
+      font-family: 'Orbitron', sans-serif; font-size: 1.8rem;
+      color: var(--neon-red);
+    }
+    .stat-label {
+      font-family: 'Rajdhani', sans-serif; font-weight: 500;
+      font-size: .85rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-dim); margin-top: 6px;
+    }
+
+    /* ─────────────────────────────────────────
+       SECTION COMMON
+    ───────────────────────────────────────── */
+    section { padding: 100px 6%; }
+
+    .section-label {
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      font-size: .8rem; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--neon-red); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-label::before {
+      content: ''; display: block; width: 32px; height: 2px; background: var(--neon-red);
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 700; line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-family: 'Rajdhani', sans-serif; font-size: 1.1rem;
+      color: var(--text-mid); max-width: 600px; line-height: 1.6;
+    }
+
+    .section-header { margin-bottom: 56px; }
+
+    /* reveal animation */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ─────────────────────────────────────────
+       FLEET — F1 CARS
+    ───────────────────────────────────────── */
+    #fleet { background: var(--bg-dark); }
+
+    .fleet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .car-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+    .car-card::before {
+      content: ''; position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.8) 100%);
+    }
+    .car-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      border-color: var(--card-accent);
+      box-shadow: 0 20px 60px var(--card-glow);
+    }
+
+    .car-card-art {
+      height: 200px; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    /* F1 car SVG inline */
+    .car-svg-wrap {
+      position: relative; z-index: 2;
+      transition: transform var(--transition);
+    }
+    .car-card:hover .car-svg-wrap { transform: scale(1.06) translateX(8px); }
+
+    .car-card-body {
+      padding: 20px 22px 24px; position: relative; z-index: 2;
+    }
+    .car-team-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      font-size: .7rem; letter-spacing: 3px; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 2px;
+      background: var(--card-accent); color: #fff;
+      margin-bottom: 12px;
+    }
+    .car-name {
+      font-family: 'Orbitron', sans-serif; font-weight: 700;
+      font-size: 1.15rem; margin-bottom: 6px;
+    }
+    .car-driver {
+      font-family: 'Rajdhani', sans-serif; font-size: .9rem;
+      color: var(--text-mid); margin-bottom: 16px;
+    }
+    .car-stats { display: flex; gap: 16px; }
+    .car-stat {
+      flex: 1;
+      background: rgba(255,255,255,.04);
+      border-radius: 6px; padding: 10px;
+      text-align: center;
+    }
+    .car-stat-val {
+      font-family: 'Orbitron', sans-serif; font-size: .95rem; font-weight: 700;
+      color: var(--card-accent);
+    }
+    .car-stat-key {
+      font-family: 'Rajdhani', sans-serif; font-size: .7rem; letter-spacing: 1px;
+      color: var(--text-dim); text-transform: uppercase; margin-top: 2px;
+    }
+    .car-price-tag {
+      position: absolute; top: 18px; right: 18px; z-index: 5;
+      font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: .75rem;
+      color: var(--neon-gold); border: 1px solid rgba(255,215,0,.4);
+      padding: 4px 10px; border-radius: 4px;
+      background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+    }
+
+    /* ─────────────────────────────────────────
+       TRACK MAP SECTION
+    ───────────────────────────────────────── */
+    #circuits {
+      background: var(--bg-card);
+      border-top: 1px solid rgba(255,255,255,.04);
+    }
+
+    .circuits-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .circuit-card {
+      background: var(--bg-card2);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative; overflow: hidden;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      cursor: pointer;
+    }
+    .circuit-card::after {
+      content: '';
+      position: absolute; bottom: -20px; right: -20px;
+      width: 100px; height: 100px;
+      background: radial-gradient(circle, var(--neon-red) 0%, transparent 70%);
+      opacity: 0; transition: opacity var(--transition);
+    }
+    .circuit-card:hover { transform: translateY(-6px); border-color: rgba(255,30,0,.4); box-shadow: 0 12px 40px rgba(255,30,0,.15); }
+    .circuit-card:hover::after { opacity: .15; }
+
+    .circuit-flag { font-size: 2rem; margin-bottom: 10px; }
+    .circuit-name {
+      font-family: 'Orbitron', sans-serif; font-weight: 700;
+      font-size: 1rem; margin-bottom: 4px;
+    }
+    .circuit-country {
+      font-family: 'Rajdhani', sans-serif; font-size: .85rem;
+      color: var(--neon-red); font-weight: 600; letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    .circuit-stats { display: flex; flex-direction: column; gap: 8px; }
+    .circuit-stat {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Rajdhani', sans-serif; font-size: .85rem;
+    }
+    .circuit-stat-label { color: var(--text-dim); }
+    .circuit-stat-val { color: var(--text-bright); font-weight: 600; }
+
+    /* SVG track map animation */
+    .circuit-svg {
+      margin-bottom: 16px;
+    }
+    .circuit-svg path {
+      fill: none; stroke: rgba(255,30,0,.7); stroke-width: 3;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+    }
+    .circuit-card:hover .circuit-svg path {
+      animation: drawTrack 1.5s ease forwards;
+    }
+    @keyframes drawTrack {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* ─────────────────────────────────────────
+       BOOKING FORM
+    ───────────────────────────────────────── */
+    #booking { background: var(--bg-dark); }
+
+    .booking-wrapper {
+      display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px;
+      align-items: start;
+    }
+
+    .booking-info { position: sticky; top: 100px; }
+
+    .booking-features { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 16px; }
+    .booking-features li {
+      display: flex; align-items: center; gap: 14px;
+      font-family: 'Rajdhani', sans-serif; font-size: 1rem; color: var(--text-mid);
+    }
+    .booking-features li i { color: var(--neon-green); font-size: .9rem; width: 20px; text-align: center; }
+
+    .booking-form-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px; padding: 40px;
+      position: relative; overflow: hidden;
+    }
+    .booking-form-card::before {
+      content: ''; position: absolute; top: -1px; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--neon-red), var(--neon-gold), var(--neon-green));
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    label {
+      font-family: 'Rajdhani', sans-serif; font-weight: 600;
+      font-size: .8rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    input, select, textarea {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 6px; padding: 14px 16px;
+      color: var(--text-bright);
+      font-family: 'Rajdhani', sans-serif; font-size: 1rem;
+      outline: none; width: 100%;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--neon-red);
+      box-shadow: 0 0 0 3px rgba(255,30,0,.12);
+    }
+    select option { background: #1a1a2e; }
+    textarea { resize: vertical; min-height: 100px; }
+
+    /* experience level radio */
+    .level-options { display: flex; gap: 12px; }
+    .level-opt { flex: 1; }
+    .level-opt input[type="radio"] { display: none; }
+    .level-opt label {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 6px; padding: 14px 10px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.1);
+      cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+      font-size: .75rem; color: var(--text-dim);
+      background: rgba(255,255,255,.02);
+      transition: all var(--transition);
+    }
+    .level-opt label i { font-size: 1.3rem; }
+    .level-opt input:checked + label {
+      border-color: var(--neon-red); color: var(--neon-red);
+      background: rgba(255,30,0,.08);
+      box-shadow: 0 0 15px rgba(255,30,0,.2);
+    }
+
+    .form-submit {
+      width: 100%; padding: 18px;
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      font-size: 1.1rem; letter-spacing: 3px; text-transform: uppercase;
+      background: linear-gradient(135deg, var(--neon-red), #a00010);
+      color: #fff; border: none; border-radius: 6px; cursor: pointer;
+      margin-top: 8px;
+      clip-path: polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);
+      position: relative; overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+      box-shadow: 0 4px 30px rgba(255,30,0,.35);
+    }
+    .form-submit::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, #ff4520, var(--neon-red));
+      opacity: 0; transition: opacity var(--transition);
+    }
+    .form-submit:hover { transform: translateY(-3px); box-shadow: 0 8px 40px rgba(255,30,0,.55); }
+    .form-submit:hover::before { opacity: 1; }
+    .form-submit span { position: relative; z-index: 1; }
+
+    /* ─────────────────────────────────────────
+       PRICING
+    ───────────────────────────────────────── */
+    #pricing {
+      background: var(--bg-card);
+      border-top: 1px solid rgba(255,255,255,.04);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px; align-items: end;
+    }
+
+    .pricing-card {
+      background: var(--bg-card2);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px; padding: 36px 28px;
+      position: relative; overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      cursor: pointer;
+    }
+    .pricing-card::before {
+      content: ''; position: absolute; top: -1px; left: 0; right: 0; height: 3px;
+    }
+    .pricing-card.bronze::before { background: linear-gradient(90deg, #cd7f32, #a05820); }
+    .pricing-card.silver::before { background: linear-gradient(90deg, #c0c0c0, #808080); }
+    .pricing-card.gold::before   { background: linear-gradient(90deg, #ffd700, #ffa500); }
+    .pricing-card.platinum::before { background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple)); }
+
+    .pricing-card.featured {
+      border-color: rgba(255,215,0,.4);
+      transform: scale(1.04);
+      box-shadow: 0 20px 60px rgba(255,215,0,.15);
+    }
+    .pricing-card.featured:hover {
+      transform: scale(1.04) translateY(-8px);
+      box-shadow: 0 28px 80px rgba(255,215,0,.25);
+    }
+    .pricing-card:not(.featured):hover {
+      transform: translateY(-8px);
+      border-color: rgba(255,255,255,.2);
+    }
+
+    .pricing-badge {
+      position: absolute; top: 16px; right: 16px;
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      font-size: .65rem; letter-spacing: 2px; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 20px;
+      background: linear-gradient(90deg, var(--neon-gold), #ffa500);
+      color: #000;
+    }
+
+    .pricing-tier {
+      font-family: 'Orbitron', sans-serif; font-weight: 700;
+      font-size: .8rem; letter-spacing: 3px; text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .pricing-card.bronze .pricing-tier { color: #cd7f32; }
+    .pricing-card.silver .pricing-tier { color: #c0c0c0; }
+    .pricing-card.gold   .pricing-tier { color: var(--neon-gold); }
+    .pricing-card.platinum .pricing-tier { color: var(--neon-blue); }
+
+    .pricing-price {
+      font-family: 'Orbitron', sans-serif; font-size: 2.4rem; font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .pricing-period {
+      font-family: 'Rajdhani', sans-serif; font-size: .85rem;
+      color: var(--text-dim); margin-bottom: 28px;
+    }
+
+    .pricing-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+    .pricing-features li {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Rajdhani', sans-serif; font-size: .95rem; color: var(--text-mid);
+    }
+    .pricing-features li i.fa-check { color: var(--neon-green); }
+    .pricing-features li i.fa-times { color: var(--text-dim); opacity: .5; }
+    .pricing-features li.disabled { opacity: .4; }
+
+    .pricing-btn {
+      display: block; width: 100%; padding: 14px;
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      font-size: .95rem; letter-spacing: 2px; text-transform: uppercase;
+      text-align: center; text-decoration: none;
+      border-radius: 6px; border: 1px solid rgba(255,255,255,.2);
+      color: var(--text-bright); background: transparent;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .pricing-btn:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.4); }
+    .pricing-btn.featured-btn {
+      background: linear-gradient(135deg, var(--neon-gold), #ffa500);
+      border: none; color: #000;
+    }
+    .pricing-btn.featured-btn:hover {
+      background: linear-gradient(135deg, #ffe44d, var(--neon-gold));
+      box-shadow: 0 6px 25px rgba(255,215,0,.4);
+    }
+
+    /* ─────────────────────────────────────────
+       TESTIMONIALS
+    ───────────────────────────────────────── */
+    #testimonials { background: var(--bg-dark); }
+
+    .testimonials-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .testimonial-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius); padding: 28px;
+      position: relative;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+    .testimonial-card:hover { transform: translateY(-6px); border-color: rgba(255,30,0,.3); }
+
+    .testimonial-quote {
+      font-size: 2.5rem; color: var(--neon-red); opacity: .5;
+      font-family: Georgia, serif; line-height: 1;
+      margin-bottom: 8px;
+    }
+    .testimonial-text {
+      font-family: 'Rajdhani', sans-serif; font-size: 1rem;
+      line-height: 1.7; color: var(--text-mid); margin-bottom: 20px;
+    }
+    .testimonial-author { display: flex; align-items: center; gap: 14px; }
+    .testimonial-avatar {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--card-bg, #222); border: 2px solid var(--neon-red);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: .9rem;
+      color: var(--neon-red);
+    }
+    .testimonial-name {
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      font-size: 1rem; margin-bottom: 2px;
+    }
+    .testimonial-role {
+      font-family: 'Rajdhani', sans-serif; font-size: .8rem;
+      color: var(--text-dim);
+    }
+    .testimonial-stars { color: var(--neon-gold); font-size: .85rem; margin-top: 4px; }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+    footer {
+      background: var(--bg-card);
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding: 60px 6% 30px;
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px; margin-bottom: 40px;
+    }
+    .footer-brand p {
+      font-family: 'Rajdhani', sans-serif; font-size: .95rem;
+      color: var(--text-dim); line-height: 1.7; margin-top: 12px; max-width: 280px;
+    }
+    .footer-social { display: flex; gap: 12px; margin-top: 20px; }
+    .footer-social a {
+      width: 38px; height: 38px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-dim); text-decoration: none; font-size: .95rem;
+      transition: all var(--transition);
+    }
+    .footer-social a:hover { border-color: var(--neon-red); color: var(--neon-red); }
+    .footer-col h4 {
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+      font-size: .75rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--text-bright); margin-bottom: 18px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul a {
+      font-family: 'Rajdhani', sans-serif; font-size: .9rem;
+      color: var(--text-dim); text-decoration: none;
+      transition: color var(--transition);
+    }
+    .footer-col ul a:hover { color: var(--neon-red); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding-top: 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .footer-bottom p {
+      font-family: 'Rajdhani', sans-serif; font-size: .85rem; color: var(--text-dim);
+    }
+
+    /* checkered flag footer */
+    .checkered-strip {
+      height: 8px;
+      background-image: repeating-conic-gradient(#333 0% 25%, transparent 0% 50%);
+      background-size: 16px 16px;
+      margin-bottom: 40px;
+    }
+
+    /* ─────────────────────────────────────────
+       MODAL
+    ───────────────────────────────────────── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      background: rgba(0,0,0,.85); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-card); border: 1px solid rgba(255,30,0,.3);
+      border-radius: 16px; padding: 40px; max-width: 480px; width: 90%;
+      position: relative;
+      animation: modalIn .4s cubic-bezier(.175,.885,.32,1.275);
+    }
+    @keyframes modalIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:none} }
+    .modal::before {
+      content: ''; position: absolute; top: -1px; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--neon-red), var(--neon-gold));
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(255,255,255,.08); border: none; cursor: pointer;
+      color: var(--text-mid); font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--transition);
+    }
+    .modal-close:hover { background: rgba(255,30,0,.3); color: #fff; }
+    .modal h2 {
+      font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 700;
+      margin-bottom: 8px; color: var(--neon-green);
+    }
+    .modal p {
+      font-family: 'Rajdhani', sans-serif; font-size: 1rem;
+      color: var(--text-mid); line-height: 1.6;
+    }
+    .modal-icon { font-size: 3rem; color: var(--neon-green); margin-bottom: 16px; }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .booking-wrapper { grid-template-columns: 1fr; }
+      .booking-info { position: static; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stat-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,.06); }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .lap-timer { display: none; }
+      .level-options { flex-wrap: wrap; }
+    }
+    @media (max-width: 480px) {
+      .stats { grid-template-columns: 1fr; }
+      .hero-title { font-size: 2.2rem; }
+    }
+
+    /* mobile nav */
+    .mobile-nav {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(5,5,8,.97); backdrop-filter: blur(20px);
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 32px;
+    }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav a {
+      font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--text-bright); text-decoration: none;
+      transition: color var(--transition);
+    }
+    .mobile-nav a:hover { color: var(--neon-red); }
+    .mobile-nav-close {
+      position: absolute; top: 24px; right: 24px;
+      font-size: 1.5rem; color: var(--text-mid); cursor: pointer;
+      background: none; border: none;
+    }
+
+    /* ─────────────────────────────────────────
+       NEON GLOW UTILITY
+    ───────────────────────────────────────── */
+    .glow-red   { text-shadow: 0 0 20px rgba(255,30,0,.7); }
+    .glow-blue  { text-shadow: 0 0 20px rgba(0,212,255,.7); }
+    .glow-gold  { text-shadow: 0 0 20px rgba(255,215,0,.7); }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav id="navbar">
+  <div class="nav-logo">APEX<span>F1</span></div>
+  <ul class="nav-links">
+    <li><a href="#fleet">Fleet</a></li>
+    <li><a href="#circuits">Circuits</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#booking">Book</a></li>
+  </ul>
+  <a href="#booking" class="nav-cta">Book Now</a>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" id="mobileNavClose"><i class="fa fa-times"></i></button>
+  <a href="#fleet" onclick="closeMobileNav()">Fleet</a>
+  <a href="#circuits" onclick="closeMobileNav()">Circuits</a>
+  <a href="#pricing" onclick="closeMobileNav()">Pricing</a>
+  <a href="#testimonials" onclick="closeMobileNav()">Reviews</a>
+  <a href="#booking" onclick="closeMobileNav()">Book Now</a>
+</div>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero" id="hero">
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- speed lines -->
+  <div class="speed-lines" id="speedLines"></div>
+
+  <!-- lap timer widget -->
+  <div class="lap-timer">
+    <div class="lap-timer-label"><i class="fa fa-stopwatch"></i>&nbsp; Best Lap</div>
+    <div class="lap-timer-time" id="lapTime">1:23.456</div>
+    <div class="lap-timer-delta" id="lapDelta">▲ -0.312s</div>
+  </div>
+
+  <!-- animated car track -->
+  <div class="hero-car-track">
+    <div class="tire-track"></div>
+    <div class="hero-car-wrap" id="heroCar">
+      <!-- F1 Car SVG -->
+      <svg width="260" height="80" viewBox="0 0 260 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- rear wing -->
+        <rect x="8" y="10" width="28" height="5" rx="2" fill="#dc2626"/>
+        <rect x="12" y="6" width="20" height="4" rx="1" fill="#dc2626"/>
+        <!-- car body -->
+        <path d="M30 32 L50 20 L190 20 L220 30 L230 42 L200 48 L60 48 L30 42 Z" fill="#1e3a8a"/>
+        <!-- cockpit -->
+        <path d="M100 20 L115 10 L155 10 L168 20 Z" fill="#0f172a"/>
+        <ellipse cx="135" cy="15" rx="22" ry="7" fill="#1e293b" opacity=".8"/>
+        <!-- sidepods -->
+        <path d="M60 42 L70 50 L190 50 L200 42 Z" fill="#1e40af"/>
+        <!-- front wing -->
+        <path d="M195 38 L235 34 L240 42 L238 46 L196 46 Z" fill="#dc2626"/>
+        <rect x="235" y="36" width="3" height="12" rx="1" fill="#dc2626"/>
+        <!-- nose -->
+        <path d="M190 20 L235 28 L240 34 L235 34 L230 30 L195 26 Z" fill="#1e3a8a"/>
+        <!-- halo -->
+        <path d="M110 18 Q135 8 160 18" stroke="#fbbf24" stroke-width="3" fill="none"/>
+        <!-- front wheel left -->
+        <circle cx="200" cy="53" r="13" fill="#111" stroke="#dc2626" stroke-width="2.5"/>
+        <circle cx="200" cy="53" r="7" fill="#222"/>
+        <circle cx="200" cy="53" r="3" fill="#dc2626"/>
+        <!-- front wheel right -->
+        <circle cx="70" cy="53" r="13" fill="#111" stroke="#dc2626" stroke-width="2.5"/>
+        <circle cx="70" cy="53" r="7" fill="#222"/>
+        <circle cx="70" cy="53" r="3" fill="#dc2626"/>
+        <!-- Tyre grooves front -->
+        <circle cx="200" cy="53" r="10" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="70" cy="53" r="10" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <!-- suspension -->
+        <line x1="190" y1="44" x2="200" y2="50" stroke="#60a5fa" stroke-width="2"/>
+        <line x1="210" y1="44" x2="200" y2="50" stroke="#60a5fa" stroke-width="2"/>
+        <line x1="60" y1="44" x2="70" y2="50" stroke="#60a5fa" stroke-width="2"/>
+        <line x1="80" y1="44" x2="70" y2="50" stroke="#60a5fa" stroke-width="2"/>
+        <!-- RB20 livery stripes -->
+        <path d="M90 20 L95 48" stroke="#dc2626" stroke-width="2" opacity=".7"/>
+        <path d="M140 10 L145 48" stroke="#fbbf24" stroke-width="1.5" opacity=".5"/>
+        <!-- engine airbox -->
+        <rect x="125" y="8" width="20" height="4" rx="2" fill="#1e40af"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- hero content -->
+  <div class="hero-content">
+    <div class="hero-badge">
+      <i class="fa fa-flag-checkered"></i>
+      Formula 1 · Race Experience · Est. 2019
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line1">DRIVE THE</span>
+      <span class="line2">PINNACLE</span>
+    </h1>
+
+    <p class="hero-sub">
+      Get behind the wheel of the world's most iconic Formula 1 cars on legendary circuits. Full-throttle adrenaline, unforgettable memories.
+    </p>
+
+    <div class="hero-buttons">
+      <a href="#booking" class="btn-primary">
+        <i class="fa fa-flag-checkered"></i>&nbsp; Book Your Lap
+      </a>
+      <a href="#fleet" class="btn-secondary">
+        <i class="fa fa-car-side"></i>&nbsp; Explore Fleet
+      </a>
+    </div>
+  </div>
+
+  <!-- scroll indicator -->
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ══════════ STATS ══════════ -->
+<div class="stats">
+  <div class="stat-item reveal">
+    <div><span class="stat-number" data-target="24">0</span><span class="stat-suffix">+</span></div>
+    <div class="stat-label">F1 Circuits</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:.1s">
+    <div><span class="stat-number" data-target="5">0</span><span class="stat-suffix"></span></div>
+    <div class="stat-label">F1 Cars</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:.2s">
+    <div><span class="stat-number" data-target="4800">0</span><span class="stat-suffix">+</span></div>
+    <div class="stat-label">Happy Drivers</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:.3s">
+    <div><span class="stat-number" data-target="6">0</span><span class="stat-suffix"></span></div>
+    <div class="stat-label">Years of Excellence</div>
+  </div>
+</div>
+
+<!-- ══════════ FLEET ══════════ -->
+<section id="fleet">
+  <div class="section-header">
+    <div class="section-label reveal">Our Fleet</div>
+    <h2 class="section-title reveal">
+      Race the Greats.<br>Drive Real F1 Machinery.
+    </h2>
+    <p class="section-sub reveal">Each car is meticulously maintained to race specification. Authentic liveries, real aerodynamic components, and the same engine notes that echo through every Grand Prix.</p>
+  </div>
+
+  <div class="fleet-grid">
+
+    <!-- Red Bull RB20 -->
+    <div class="car-card reveal" style="--card-accent:#dc2626;--card-glow:rgba(220,38,38,.25)">
+      <div class="car-card-art" style="background:linear-gradient(135deg,#0c1e4a 0%,#1e3a8a 100%)">
+        <div class="car-price-tag">from £4,200</div>
+        <div class="car-svg-wrap">
+          <svg width="240" height="80" viewBox="0 0 260 80" fill="none">
+            <rect x="8" y="10" width="28" height="5" rx="2" fill="#dc2626"/>
+            <rect x="12" y="6" width="20" height="4" rx="1" fill="#dc2626"/>
+            <path d="M30 32 L50 20 L190 20 L220 30 L230 42 L200 48 L60 48 L30 42 Z" fill="#1e3a8a"/>
+            <path d="M100 20 L115 10 L155 10 L168 20 Z" fill="#0f172a"/>
+            <path d="M60 42 L70 50 L190 50 L200 42 Z" fill="#1e40af"/>
+            <path d="M195 38 L235 34 L240 42 L238 46 L196 46 Z" fill="#dc2626"/>
+            <path d="M190 20 L235 28 L240 34 L235 34 L230 30 L195 26 Z" fill="#1e3a8a"/>
+            <path d="M110 18 Q135 8 160 18" stroke="#fbbf24" stroke-width="3" fill="none"/>
+            <circle cx="200" cy="53" r="13" fill="#111" stroke="#dc2626" stroke-width="2.5"/>
+            <circle cx="200" cy="53" r="7" fill="#222"/><circle cx="200" cy="53" r="3" fill="#dc2626"/>
+            <circle cx="70" cy="53" r="13" fill="#111" stroke="#dc2626" stroke-width="2.5"/>
+            <circle cx="70" cy="53" r="7" fill="#222"/><circle cx="70" cy="53" r="3" fill="#dc2626"/>
+            <path d="M90 20 L95 48" stroke="#dc2626" stroke-width="2" opacity=".8"/>
+            <path d="M140 10 L143 20" stroke="#fbbf24" stroke-width="2" opacity=".8"/>
+          </svg>
+        </div>
+      </div>
+      <div class="car-card-body">
+        <div class="car-team-badge" style="background:#1e3a8a"><i class="fa fa-circle" style="color:#dc2626;font-size:.5rem"></i> RED BULL RACING</div>
+        <div class="car-name">Red Bull RB20</div>
+        <div class="car-driver"><i class="fa fa-user" style="color:#fbbf24"></i>&nbsp; #1 Verstappen · #11 Pérez</div>
+        <div class="car-stats">
+          <div class="car-stat"><div class="car-stat-val" style="color:#dc2626">1050</div><div class="car-stat-key">BHP</div></div>
+          <div class="car-stat"><div class="car-stat-val" style="color:#dc2626">340</div><div class="car-stat-key">KM/H</div></div>
+          <div class="car-stat"><div class="car-stat-val" style="color:#dc2626">2.4s</div><div class="car-stat-key">0-100</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ferrari SF-24 -->
+    <div class="car-card reveal" style="--card-accent:#dc2626;--card-glow:rgba(220,38,38,.3);transition-delay:.1s">
+      <div class="car-card-art" style="background:linear-gradient(135deg,#7f0000 0%,#dc2626 100%)">
+        <div class="car-price-tag">from £3,900</div>
+        <div class="car-svg-wrap">
+          <svg width="240" height="80" viewBox="0 0 260 80" fill="none">
+            <rect x="8" y="10" width="28" height="5" rx="2" fill="#7f0000"/>
+            <rect x="12" y="6" width="20" height="4" rx="1" fill="#7f0000"/>
+            <path d="M30 32 L50 20 L190 20 L220 30 L230 42 L200 48 L60 48 L30 42 Z" fill="#dc2626"/>
+            <path d="M100 20 L115 10 L155 10 L168 20 Z" fill="#7f0000"/>
+            <path d="M60 42 L70 50 L190 50 L200 42 Z" fill="#b91c1c"/>
+            <path d="M195 38 L235 34 L240 42 L238 46 L196 46 Z" fill="#7f0000"/>
+            <path d="M190 20 L235 28 L240 34 L235 34 L230 30 L195 26 Z" fill="#dc2626"/>
+            <path d="M110 18 Q135 8 160 18" stroke="#fbbf24" stroke-width="3" fill="none"/>
+            <circle cx="200" cy="53" r="13" fill="#111" stroke="#fbbf24" stroke-width="2.5"/>
+            <circle cx="200" cy="53" r="7" fill="#222"/><circle cx="200" cy="53" r="3" fill="#fbbf24"/>
+            <circle cx="70" cy="53" r="13" fill="#111" stroke="#fbbf24" stroke-width="2.5"/>
+            <circle cx="70" cy="53" r="7" fill="#222"/><circle cx="70" cy="53" r="3" fill="#fbbf24"/>
+            <path d="M120 20 L118 48" stroke="#fbbf24" stroke-width="1.5" opacity=".8"/>
+            <path d="M155 20 L153 48" stroke="#fbbf24" stroke-width="1.5" opacity=".8"/>
+          </svg>
+        </div>
+      </div>
+      <div class="car-card-body">
+        <div class="car-team-badge" style="background:#dc2626"><i class="fa fa-horse" style="font-size:.7rem"></i> SCUDERIA FERRARI</div>
+        <div class="car-name">Ferrari SF-24</div>
+        <div class="car-driver"><i class="fa fa-user" style="color:#fbbf24"></i>&nbsp; #16 Leclerc · #55 Sainz</div>
+        <div class="car-stats">
+          <div class="car-stat"><div class="car-stat-val" style="color:#fbbf24">1040</div><div class="car-stat-key">BHP</div></div>
+          <div class="car-stat"><div class="car-stat-val" style="color:#fbbf24">335</div><div class="car-stat-key">KM/H</div></div>
+          <div class="car-stat"><div class="car-stat-val" style="color:#fbbf24">2.5s</div><div class="car-stat-key">0-100</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mercedes W15 -->
+    <div class="car-card reveal" style="--card-accent:#2dd4bf;--card-glow:rgba(45,212,191,.25);transition-delay:.2s">
+      <div class="car-card-art" style="background:linear-gradient(135deg,#0f2c2c 0%,#1a4a4a 100%)">
+        <div class="car-price-tag">from £3,800</div>
+        <div class="car-svg-wrap">
+          <svg width="240" height="80" viewBox="0 0 260 80" fill="none">
+            <rect x="8" y="10" width="28" height="5" rx="2" fill="#2dd4bf"/>
+            <rect x="12" y="6" width="20" height="4" rx="1" fill="#2dd4bf"/>
+            <path d="M30 32 L50 20 L190 20 L220 30 L230 42 L200 48 L60 48 L30 42 Z" fill="#94a3b8"/>
+            <path d="M100 20 L115 10 L155 10 L168 20 Z" fill="#1e293b"/>
+            <path d="M60 42 L70 50 L190 50 L200 42 Z" fill="#64748b"/>
+            <path d="M195 38 L235 34 L240 42 L238 46 L196 46 Z" fill="#2dd4bf"/>
+            <path d="M190 20 L235 28 L240 34 L235 34 L230 30 L195 26 Z" fill="#94a3b8"/>
+            <path d="M110 18 Q135 8 160 18" stroke="#fff" stroke-width="3" fill="none"/>
+            <circle cx="200" cy="53" r="13" fill="#111" stroke="#2dd4bf" stroke-width="2.5"/>
+            <circle cx="200" cy="53" r="7" fill="#222"/><circle cx="200" cy="53" r="3" fill="#2dd4bf"/>
+            <circle cx="70" cy="53" r="13" fill="#111" stroke="#2dd4bf" stroke-width="2.5"/>
+            <circle cx="70" cy="53" r="7" fill="#222"/><circle cx="70" cy="53" r="3" fill="#2dd4bf"/>
+            <path d="M130 20 L130 48" stroke="#2dd4bf" stroke-width="2" opacity=".9"/>
+          </svg>
+        </div>
+      </div>
+      <div class="car-card-body">
+        <div class="car-team-badge" style="background:#2dd4bf;color:#000"><i class="fa fa-star" style="font-size:.6rem"></i> MERCEDES-AMG</div>
+        <div class="car-name">Mercedes W15</div>
+        <div class="car-driver"><i class="fa fa-user" style="color:#2dd4bf"></i>&nbsp; #44 Hamilton · #63 Russell</div>
+        <div class="car-stats">
+          <div class="car-stat"><div class="car-stat-val" style="color:#2dd4bf">1030</div><div class="car-stat-key">BHP</div></div>
+          <div class="car-stat"><div class="car-stat-val" style="color:#2dd4bf">330</div><div class="car-stat-key">KM/H</div></div>
+          <div class="car-stat"><div class="car-stat-val" style="color:#2dd4bf">2.6s</div><div class="car-stat-key">0-100</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- McLaren MCL38 -->
+    <div class="car-card reveal" style="--card-accent:#ea580c;--card-glow:rgba(234,88,12,.3);transition-delay:.3s">
+      <div class="car-card-art" style="background:linear-gradient(135deg,#431407 0%,#ea580c 100%)">
+        <div class="car-price-tag">from £4,100</div>
+        <div class="car-svg-wrap">
+          <svg width="240" height="80" viewBox="0 0 260 80" fill="none">
+            <rect x="8" y="10" width="28" height="5" rx="2" fill="#1e3a8a"/>
+            <rect x="12" y="6" width="20" height="4" rx="1" fill="#1e3a8a"/>
+            <path d="M30 32 L50 20 L190 20 L220 30 L230 42 L200 48 L60 48 L30 42 Z" fill="#ea580c"/>
+            <path d="M100 20 L115 10 L155 10 L168 20 Z" fill="#431407"/>
+            <path d="M60 42 L70 50 L190 50 L200 42 Z" fill="#c2410c"/>
+            <path d="M195 38 L235 34 L240 42 L238 46 L196 46 Z" fill="#1e3a8a"/>
+            <path d="M190 20 L235 28 L240 34 L235 34 L230 30 L195 26 Z" fill="#ea580c"/>
+            <path d="M110 18 Q135 8 160 18" stroke="#fff" stroke-width="3" fill="none"/>
+            <circle cx="200" cy="53" r="13" fill="#111" stroke="#ea580c" stroke-width="2.5"/>
+            <circle cx="200" cy="53" r="7" fill="#222"/><circle cx="200" cy="53" r="3" fill="#ea580c"/>
+            <circle cx="70" cy="53" r="13" fill="#111" stroke="#ea580c" stroke-width="2.5"/>
+            <circle cx="70" cy="53" r="7" fill="#222"/><circle cx="70" cy="53" r="3" fill="#ea580c"/>
+            <path d="M110 20 L108 48" stroke="#1e3a8a" stroke-width="3" opacity=".8"/>
+            <path d="M160 20 L158 48" stroke="#1e3a8a" stroke-width="3" opacity=".8"/>
+          </svg>
+        </div>
+      </div>
+      <div class="car-card-body">
+        <div class="car-team-badge" style="background:#ea580c"><i class="fa fa-circle" style="font-size:.5rem"></i> MCLAREN F1 TEAM</div>
+        <div class="car-name">McLaren MCL38</div>
+        <div class="car-driver"><i class="fa fa-user" style="color:#ea580c"></i>&nbsp; #81 Piastri · #4 Norris</div>
+        <div class="car-stats">
+          <div class="car-stat"><div class="car-stat-val" style="color:#ea580c">1040</div><div class="car-stat-key">BHP</div></div>
+          <div class="car-stat"><div class="car-stat-val" style="color:#ea580c">332</div><div class="car-stat-key">KM/H</div></div>
+          <div class="car-stat"><div class="car-stat-val" style="color:#ea580c">2.5s</div><div class="car-stat-key">0-100</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aston Martin AMR24 -->
+    <div class="car-card reveal" style="--card-accent:#34d399;--card-glow:rgba(52,211,153,.25);transition-delay:.4s">
+      <div class="car-card-art" style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%)">
+        <div class="car-price-tag">from £3,700</div>
+        <div class="car-svg-wrap">
+          <svg width="240" height="80" viewBox="0 0 260 80" fill="none">
+            <rect x="8" y="10" width="28" height="5" rx="2" fill="#34d399"/>
+            <rect x="12" y="6" width="20" height="4" rx="1" fill="#34d399"/>
+            <path d="M30 32 L50 20 L190 20 L220 30 L230 42 L200 48 L60 48 L30 42 Z" fill="#064e3b"/>
+            <path d="M100 20 L115 10 L155 10 L168 20 Z" fill="#022c22"/>
+            <path d="M60 42 L70 50 L190 50 L200 42 Z" fill="#065f46"/>
+            <path d="M195 38 L235 34 L240 42 L238 46 L196 46 Z" fill="#34d399"/>
+            <path d="M190 20 L235 28 L240 34 L235 34 L230 30 L195 26 Z" fill="#064e3b"/>
+            <path d="M110 18 Q135 8 160 18" stroke="#34d399" stroke-width="3" fill="none"/>
+            <circle cx="200" cy="53" r="13" fill="#111" stroke="#34d399" stroke-width="2.5"/>
+            <circle cx="200" cy="53" r="7" fill="#222"/><circle cx="200" cy="53" r="3" fill="#34d399"/>
+            <circle cx="70" cy="53" r="13" fill="#111" stroke="#34d399" stroke-width="2.5"/>
+            <circle cx="70" cy="53" r="7" fill="#222"/><circle cx="70" cy="53" r="3" fill="#34d399"/>
+            <path d="M120 20 L116 48" stroke="#34d399" stroke-width="2" opacity=".7"/>
+            <path d="M155 20 L151 48" stroke="#34d399" stroke-width="2" opacity=".7"/>
+          </svg>
+        </div>
+      </div>
+      <div class="car-card-body">
+        <div class="car-team-badge" style="background:#064e3b"><i class="fa fa-gem" style="font-size:.6rem;color:#34d399"></i> ASTON MARTIN</div>
+        <div class="car-name">Aston Martin AMR24</div>
+        <div class="car-driver"><i class="fa fa-user" style="color:#34d399"></i>&nbsp; #14 Alonso · #18 Stroll</div>
+        <div class="car-stats">
+          <div class="car-stat"><div class="car-stat-val" style="color:#34d399">1020</div><div class="car-stat-key">BHP</div></div>
+          <div class="car-stat"><div class="car-stat-val" style="color:#34d399">325</div><div class="car-stat-key">KM/H</div></div>
+          <div class="car-stat"><div class="car-stat-val" style="color:#34d399">2.7s</div><div class="car-stat-key">0-100</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ CIRCUITS ══════════ -->
+<section id="circuits">
+  <div class="section-header" style="text-align:center">
+    <div class="section-label reveal" style="justify-content:center;display:flex">Circuits</div>
+    <h2 class="section-title reveal">Legendary Tracks.<br>Iconic Corners.</h2>
+    <p class="section-sub reveal" style="margin:0 auto">Race on the same asphalt that has seen history being made. From Monaco's hairpins to Spa's Eau Rouge — these circuits await.</p>
+  </div>
+
+  <div class="circuits-grid">
+
+    <!-- Monaco -->
+    <div class="circuit-card reveal">
+      <div class="circuit-flag">🇲🇨</div>
+      <svg class="circuit-svg" width="120" height="70" viewBox="0 0 120 70">
+        <path d="M10 60 L10 20 Q10 10 20 10 L60 10 Q90 10 100 25 L110 40 Q115 50 105 58 L80 62 L40 65 Q20 65 10 60 Z" stroke="rgba(255,30,0,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="circuit-name">Circuit de Monaco</div>
+      <div class="circuit-country">MONACO</div>
+      <div class="circuit-stats">
+        <div class="circuit-stat"><span class="circuit-stat-label">Length</span><span class="circuit-stat-val">3.337 km</span></div>
+        <div class="circuit-stat"><span class="circuit-stat-label">Corners</span><span class="circuit-stat-val">19</span></div>
+        <div class="circuit-stat"><span class="circuit-stat-label">Lap Record</span><span class="circuit-stat-val">1:12.909</span></div>
+      </div>
+    </div>
+
+    <!-- Silverstone -->
+    <div class="circuit-card reveal" style="transition-delay:.1s">
+      <div class="circuit-flag">🇬🇧</div>
+      <svg class="circuit-svg" width="120" height="70" viewBox="0 0 120 70">
+        <path d="M20 55 L10 40 L15 20 L35 10 L65 12 L95 10 L110 22 L108 40 L95 58 L65 60 L40 62 Z" stroke="rgba(255,30,0,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="circuit-name">Silverstone Circuit</div>
+      <div class="circuit-country">UNITED KINGDOM</div>
+      <div class="circuit-stats">
+        <div class="circuit-stat"><span class="circuit-stat-label">Length</span><span class="circuit-stat-val">5.891 km</span></div>
+        <div class="circuit-stat"><span class="circuit-stat-label">Corners</span><span class="circuit-stat-val">18</span></div>
+        <div class="circuit-stat"><span class="circuit-stat-label">Lap Record</span><span class="circuit-stat-val">1:27.097</span></div>
+      </div>
+    </div>
+
+    <!-- Monza -->
+    <div class="circuit-card reveal" style="transition-delay:.2s">
+      <div class="circuit-flag">🇮🇹</div>
+      <svg class="circuit-svg" width="120" height="70" viewBox="0 0 120 70">
+        <path d="M15 50 L12 25 L30 10 L90 10 L108 25 L108 50 L90 62 L30 62 Z M30 10 L30 62 M90 10 L90 62" stroke="rgba(255,30,0,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="circuit-name">Autodromo di Monza</div>
+      <div class="circuit-country">ITALY</div>
+      <div class="circuit-stats">
+        <div class="circuit-stat"><span class="circuit-stat-label">Length</span><span class="circuit-stat-val">5.793 km</span></div>
+        <div class="circuit-stat"><span class="circuit-stat-label">Corners</span><span class="circuit-stat-val">11</span></div>
+        <div class="circuit-stat"><span class="circuit-stat-label">Lap Record</span><span class="circuit-stat-val">1:21.046</span></div>
+      </div>
+    </div>
+
+    <!-- Spa -->
+    <div class="circuit-card reveal" style="transition-delay:.3s">
+      <div class="circuit-flag">🇧🇪</div>
+      <svg class="circuit-svg" width="120" height="70" viewBox="0 0 120 70">
+        <path d="M15 55 L10 30 L25 12 L50 8 L75 15 L100 8 L112 25 L110 45 L95 58 L70 62 L45 60 L30 58 Z" stroke="rgba(255,30,0,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="circuit-name">Circuit de Spa</div>
+      <div class="circuit-country">BELGIUM</div>
+      <div class="circuit-stats">
+        <div class="circuit-stat"><span class="circuit-stat-label">Length</span><span class="circuit-stat-val">7.004 km</span></div>
+        <div class="circuit-stat"><span class="circuit-stat-label">Corners</span><span class="circuit-stat-val">19</span></div>
+        <div class="circuit-stat"><span class="circuit-stat-label">Lap Record</span><span class="circuit-stat-val">1:46.286</span></div>
+      </div>
+    </div>
+
+    <!-- Suzuka -->
+    <div class="circuit-card reveal" style="transition-delay:.4s">
+      <div class="circuit-flag">🇯🇵</div>
+      <svg class="circuit-svg" width="120" height="70" viewBox="0 0 120 70">
+        <path d="M20 55 L12 35 L20 15 L45 8 L65 20 L60 40 L75 45 L100 30 L110 45 L95 60 L65 62 L40 62 Z M45 8 L50 30 L65 20" stroke="rgba(255,30,0,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="circuit-name">Suzuka International</div>
+      <div class="circuit-country">JAPAN</div>
+      <div class="circuit-stats">
+        <div class="circuit-stat"><span class="circuit-stat-label">Length</span><span class="circuit-stat-val">5.807 km</span></div>
+        <div class="circuit-stat"><span class="circuit-stat-label">Corners</span><span class="circuit-stat-val">18</span></div>
+        <div class="circuit-stat"><span class="circuit-stat-label">Lap Record</span><span class="circuit-stat-val">1:30.983</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ PRICING ══════════ -->
+<section id="pricing">
+  <div class="section-header" style="text-align:center">
+    <div class="section-label reveal" style="justify-content:center;display:flex">Packages</div>
+    <h2 class="section-title reveal">Choose Your Experience</h2>
+    <p class="section-sub reveal" style="margin:0 auto">From a single session in a road-legal F1 experience car to full race-simulation with telemetry coaching — we have a package for every level.</p>
+  </div>
+
+  <div class="pricing-grid">
+
+    <div class="pricing-card bronze reveal">
+      <div class="pricing-tier">Bronze</div>
+      <div class="pricing-price">£<span data-price>1,299</span></div>
+      <div class="pricing-period">per session · 1 driver</div>
+      <ul class="pricing-features">
+        <li><i class="fa fa-check"></i> 1 F1 Experience Car</li>
+        <li><i class="fa fa-check"></i> 5 Hot Laps</li>
+        <li><i class="fa fa-check"></i> 1 Circuit Choice</li>
+        <li><i class="fa fa-check"></i> Safety Briefing</li>
+        <li><i class="fa fa-check"></i> Race Suit & Helmet</li>
+        <li class="disabled"><i class="fa fa-times"></i> Telemetry Analysis</li>
+        <li class="disabled"><i class="fa fa-times"></i> Pit Lane Access</li>
+        <li class="disabled"><i class="fa fa-times"></i> Onboard Video</li>
+      </ul>
+      <a href="#booking" class="pricing-btn">Select Bronze</a>
+    </div>
+
+    <div class="pricing-card silver reveal" style="transition-delay:.1s">
+      <div class="pricing-tier">Silver</div>
+      <div class="pricing-price">£<span data-price>2,499</span></div>
+      <div class="pricing-period">per session · 1 driver</div>
+      <ul class="pricing-features">
+        <li><i class="fa fa-check"></i> 2 F1 Cars to Choose</li>
+        <li><i class="fa fa-check"></i> 10 Hot Laps</li>
+        <li><i class="fa fa-check"></i> 2 Circuit Choices</li>
+        <li><i class="fa fa-check"></i> Safety Briefing</li>
+        <li><i class="fa fa-check"></i> Race Suit & Helmet</li>
+        <li><i class="fa fa-check"></i> Telemetry Analysis</li>
+        <li class="disabled"><i class="fa fa-times"></i> Pit Lane Access</li>
+        <li class="disabled"><i class="fa fa-times"></i> Onboard Video</li>
+      </ul>
+      <a href="#booking" class="pricing-btn">Select Silver</a>
+    </div>
+
+    <div class="pricing-card gold featured reveal" style="transition-delay:.2s">
+      <div class="pricing-badge">Most Popular</div>
+      <div class="pricing-tier">Gold</div>
+      <div class="pricing-price">£<span data-price>3,999</span></div>
+      <div class="pricing-period">per session · 1 driver</div>
+      <ul class="pricing-features">
+        <li><i class="fa fa-check"></i> Any Fleet Car</li>
+        <li><i class="fa fa-check"></i> 20 Hot Laps</li>
+        <li><i class="fa fa-check"></i> 3 Circuit Choices</li>
+        <li><i class="fa fa-check"></i> Safety Briefing</li>
+        <li><i class="fa fa-check"></i> Race Suit & Helmet</li>
+        <li><i class="fa fa-check"></i> Full Telemetry Suite</li>
+        <li><i class="fa fa-check"></i> Pit Lane VIP Access</li>
+        <li class="disabled"><i class="fa fa-times"></i> Onboard Video</li>
+      </ul>
+      <a href="#booking" class="pricing-btn featured-btn">Select Gold</a>
+    </div>
+
+    <div class="pricing-card platinum reveal" style="transition-delay:.3s">
+      <div class="pricing-tier">Platinum</div>
+      <div class="pricing-price">£<span data-price>7,500</span></div>
+      <div class="pricing-period">per session · 1 driver</div>
+      <ul class="pricing-features">
+        <li><i class="fa fa-check"></i> Full Fleet Access</li>
+        <li><i class="fa fa-check"></i> Unlimited Laps</li>
+        <li><i class="fa fa-check"></i> All 5 Circuits</li>
+        <li><i class="fa fa-check"></i> Ex-F1 Driver Coach</li>
+        <li><i class="fa fa-check"></i> Custom Race Suit</li>
+        <li><i class="fa fa-check"></i> Full Telemetry Suite</li>
+        <li><i class="fa fa-check"></i> Pit Lane VIP Access</li>
+        <li><i class="fa fa-check"></i> 4K Onboard Video</li>
+      </ul>
+      <a href="#booking" class="pricing-btn">Select Platinum</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ BOOKING FORM ══════════ -->
+<section id="booking">
+  <div class="booking-wrapper">
+    <div class="booking-info reveal">
+      <div class="section-label">Book Now</div>
+      <h2 class="section-title">Reserve Your<br><span style="background:linear-gradient(90deg,var(--neon-red),var(--neon-gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Race Day</span></h2>
+      <p class="section-sub" style="margin-top:12px">Fill out the form and our team will confirm your booking within 24 hours. All packages include full safety equipment and professional guidance.</p>
+
+      <ul class="booking-features">
+        <li><i class="fa fa-shield-halved"></i> Full FIA-spec safety equipment provided</li>
+        <li><i class="fa fa-user-tie"></i> Dedicated race engineer assigned</li>
+        <li><i class="fa fa-video"></i> Onboard footage available (Gold+ only)</li>
+        <li><i class="fa fa-medal"></i> Official laptime certificate</li>
+        <li><i class="fa fa-calendar-check"></i> Free rescheduling up to 48 hrs before</li>
+        <li><i class="fa fa-credit-card"></i> Secure payment · Deposit on booking</li>
+      </ul>
+
+      <!-- checkered flag divider -->
+      <div style="margin-top:32px;height:6px;background-image:repeating-conic-gradient(rgba(255,255,255,.12) 0% 25%,transparent 0% 50%);background-size:12px 12px;border-radius:3px"></div>
+    </div>
+
+    <div class="booking-form-card reveal" style="transition-delay:.15s">
+      <form id="bookingForm" onsubmit="submitBooking(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fname"><i class="fa fa-user"></i>&nbsp; First Name</label>
+            <input type="text" id="fname" placeholder="Lewis" required />
+          </div>
+          <div class="form-group">
+            <label for="lname"><i class="fa fa-user"></i>&nbsp; Last Name</label>
+            <input type="text" id="lname" placeholder="Hamilton" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email"><i class="fa fa-envelope"></i>&nbsp; Email</label>
+            <input type="email" id="email" placeholder="race@apexf1.com" required />
+          </div>
+          <div class="form-group">
+            <label for="phone"><i class="fa fa-phone"></i>&nbsp; Phone</label>
+            <input type="tel" id="phone" placeholder="+44 7700 900000" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="car"><i class="fa fa-car"></i>&nbsp; Select F1 Car</label>
+          <select id="car" required>
+            <option value="" disabled selected>Choose your machine…</option>
+            <option value="rb20">🔵 Red Bull RB20 — from £4,200</option>
+            <option value="sf24">🔴 Ferrari SF-24 — from £3,900</option>
+            <option value="w15">⚪ Mercedes W15 — from £3,800</option>
+            <option value="mcl38">🟠 McLaren MCL38 — from £4,100</option>
+            <option value="amr24">🟢 Aston Martin AMR24 — from £3,700</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="circuit"><i class="fa fa-map"></i>&nbsp; Select Circuit</label>
+          <select id="circuit" required>
+            <option value="" disabled selected>Choose your battlefield…</option>
+            <option value="monaco">🇲🇨 Circuit de Monaco</option>
+            <option value="silverstone">🇬🇧 Silverstone Circuit</option>
+            <option value="monza">🇮🇹 Autodromo di Monza</option>
+            <option value="spa">🇧🇪 Circuit de Spa-Francorchamps</option>
+            <option value="suzuka">🇯🇵 Suzuka International Racing Course</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="date"><i class="fa fa-calendar"></i>&nbsp; Preferred Date</label>
+            <input type="date" id="date" required min="" />
+          </div>
+          <div class="form-group">
+            <label for="duration"><i class="fa fa-clock"></i>&nbsp; Duration</label>
+            <select id="duration" required>
+              <option value="" disabled selected>Select…</option>
+              <option value="half">Half Day (4 hrs)</option>
+              <option value="full">Full Day (8 hrs)</option>
+              <option value="weekend">Full Weekend (2 days)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa fa-gauge-high"></i>&nbsp; Driver Experience Level</label>
+          <div class="level-options">
+            <div class="level-opt">
+              <input type="radio" name="level" id="lvl1" value="beginner" />
+              <label for="lvl1"><i class="fa fa-seedling"></i>Beginner</label>
+            </div>
+            <div class="level-opt">
+              <input type="radio" name="level" id="lvl2" value="intermediate" />
+              <label for="lvl2"><i class="fa fa-car-side"></i>Intermediate</label>
+            </div>
+            <div class="level-opt">
+              <input type="radio" name="level" id="lvl3" value="advanced" />
+              <label for="lvl3"><i class="fa fa-trophy"></i>Advanced</label>
+            </div>
+            <div class="level-opt">
+              <input type="radio" name="level" id="lvl4" value="pro" />
+              <label for="lvl4"><i class="fa fa-flag-checkered"></i>Pro Driver</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="package"><i class="fa fa-star"></i>&nbsp; Package</label>
+          <select id="package">
+            <option value="bronze">Bronze — £1,299</option>
+            <option value="silver">Silver — £2,499</option>
+            <option value="gold" selected>Gold — £3,999 ⭐</option>
+            <option value="platinum">Platinum — £7,500</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="notes"><i class="fa fa-comment"></i>&nbsp; Special Requests</label>
+          <textarea id="notes" placeholder="Any special requirements, dietary needs, corporate group booking details…"></textarea>
+        </div>
+
+        <button type="submit" class="form-submit">
+          <span><i class="fa fa-flag-checkered"></i>&nbsp; Confirm Booking</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TESTIMONIALS ══════════ -->
+<section id="testimonials" style="background:var(--bg-card)">
+  <div class="section-header" style="text-align:center">
+    <div class="section-label reveal" style="justify-content:center;display:flex">Testimonials</div>
+    <h2 class="section-title reveal">Heard From the Grid</h2>
+    <p class="section-sub reveal" style="margin:0 auto">Over 4,800 drivers have lived the dream. Here's what they had to say.</p>
+  </div>
+
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">Absolutely breathtaking. The RB20 on the Monaco circuit was a religious experience. The G-forces through the chicane — nothing prepares you for that. APEX F1 is flawlessly organised from start to finish.</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">JM</div>
+        <div>
+          <div class="testimonial-name">James Mercer</div>
+          <div class="testimonial-role">Gold Package · Monaco · Red Bull RB20</div>
+          <div class="testimonial-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial-card reveal" style="transition-delay:.1s">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">I booked the Platinum package for my 40th birthday. Driving the Ferrari SF-24 through Spa was everything I'd imagined since childhood. The ex-F1 driver coaching made the experience truly priceless.</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">SR</div>
+        <div>
+          <div class="testimonial-name">Sophie Rainford</div>
+          <div class="testimonial-role">Platinum Package · Spa · Ferrari SF-24</div>
+          <div class="testimonial-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial-card reveal" style="transition-delay:.2s">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">Booked the corporate Gold package for our team of 12. Everyone was blown away — even those who aren't F1 fans. The telemetry analysis session afterwards is brilliant for team-building. Highly recommend.</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">DK</div>
+        <div>
+          <div class="testimonial-name">David Kim</div>
+          <div class="testimonial-role">Gold Group · Silverstone · McLaren MCL38</div>
+          <div class="testimonial-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial-card reveal" style="transition-delay:.3s">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">The Mercedes W15 at Suzuka — honestly thought I was ready. The first corner absolutely humbled me. The professional engineers and coaches were patient and brilliant. Best money I've ever spent.</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">TC</div>
+        <div>
+          <div class="testimonial-name">Tomoya Chen</div>
+          <div class="testimonial-role">Silver Package · Suzuka · Mercedes W15</div>
+          <div class="testimonial-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-half-stroke"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial-card reveal" style="transition-delay:.4s">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">Three words: Monza. Full. Throttle. The Aston Martin AMR24 screamed all the way down the main straight. My personal best lap was better than expected with the coaching. Absolutely incredible outfit.</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">EV</div>
+        <div>
+          <div class="testimonial-name">Elena Vasquez</div>
+          <div class="testimonial-role">Gold Package · Monza · Aston Martin AMR24</div>
+          <div class="testimonial-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial-card reveal" style="transition-delay:.5s">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">Gift for my husband's 50th. He literally cried pulling into the pits. The whole team at APEX F1 made it incredibly special — the pre-session briefing, the photo album, the personalised laptime plaque. Ten out of ten.</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">NH</div>
+        <div>
+          <div class="testimonial-name">Natalie Hughes</div>
+          <div class="testimonial-role">Gold Package · Monaco · Red Bull RB20</div>
+          <div class="testimonial-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="checkered-strip"></div>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="nav-logo" style="font-size:1.8rem">APEX<span>F1</span></div>
+      <p>The world's premier Formula 1 driving experience. Live the dream. Feel the speed. Drive the pinnacle of motorsport engineering.</p>
+      <div class="footer-social">
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-x-twitter"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+        <a href="#"><i class="fab fa-facebook"></i></a>
+        <a href="#"><i class="fab fa-tiktok"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Experience</h4>
+      <ul>
+        <li><a href="#fleet">Our Fleet</a></li>
+        <li><a href="#circuits">Circuits</a></li>
+        <li><a href="#pricing">Packages</a></li>
+        <li><a href="#booking">Book Now</a></li>
+        <li><a href="#">Gift Vouchers</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About APEX F1</a></li>
+        <li><a href="#">Safety Standards</a></li>
+        <li><a href="#">Press & Media</a></li>
+        <li><a href="#">Partnerships</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+        <li><a href="#">Cancellation Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 APEX F1 Experience Ltd. All rights reserved. Not affiliated with Formula One Management Ltd.</p>
+    <p>Made with <i class="fa fa-heart" style="color:var(--neon-red)"></i> for the love of speed</p>
+  </div>
+</footer>
+
+<!-- ══════════ SUCCESS MODAL ══════════ -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()"><i class="fa fa-times"></i></button>
+    <div class="modal-icon"><i class="fa fa-flag-checkered"></i></div>
+    <h2>Booking Confirmed!</h2>
+    <p>Your race day request has been received. Our team will contact you within 24 hours to confirm your reservation and arrange payment.<br><br>
+    <strong style="color:var(--neon-gold)">Get ready to push to the limit.</strong></p>
+    <br>
+    <button onclick="closeModal()" class="btn-primary" style="width:100%;display:block;text-align:center">
+      <span style="position:relative;z-index:1">Close</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════ JAVASCRIPT ══════════ -->
+<script>
+/* ── Navbar scroll ── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ── Mobile nav ── */
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobileNav').classList.add('open');
+});
+document.getElementById('mobileNavClose').addEventListener('click', closeMobileNav);
+function closeMobileNav() {
+  document.getElementById('mobileNav').classList.remove('open');
+}
+
+/* ── Date input min ── */
+(function(){
+  const d = document.getElementById('date');
+  const today = new Date();
+  today.setDate(today.getDate() + 7);
+  d.min = today.toISOString().split('T')[0];
+})();
+
+/* ── Particle Canvas ── */
+(function(){
+  const canvas = document.getElementById('particleCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize(){
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor(){
+      this.reset();
+    }
+    reset(){
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.vx = (Math.random() - 0.5) * 0.6;
+      this.vy = (Math.random() - 0.5) * 0.6;
+      this.alpha = Math.random() * 0.5 + 0.1;
+      this.r = Math.random() * 1.5 + 0.5;
+      this.color = Math.random() > 0.7 ? '#ff1e00' : Math.random() > 0.5 ? '#ffd700' : '#ffffff';
+    }
+    update(){
+      this.x += this.vx;
+      this.y += this.vy;
+      if(this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+    }
+    draw(){
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.globalAlpha = this.alpha;
+      ctx.fill();
+    }
+  }
+
+  for(let i = 0; i < 120; i++) particles.push(new Particle());
+
+  function drawConnections(){
+    for(let i = 0; i < particles.length; i++){
+      for(let j = i+1; j < particles.length; j++){
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if(dist < 100){
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = 'rgba(255,30,0,' + (1 - dist/100) * 0.08 + ')';
+          ctx.globalAlpha = 1;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    drawConnections();
+    particles.forEach(p => { p.update(); p.draw(); });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ── Speed lines ── */
+(function(){
+  const container = document.getElementById('speedLines');
+  const count = 18;
+  for(let i = 0; i < count; i++){
+    const line = document.createElement('div');
+    line.className = 'speed-line';
+    const top = Math.random() * 100;
+    const width = Math.random() * 300 + 150;
+    const delay = Math.random() * 3;
+    const duration = Math.random() * 1.5 + 1;
+    line.style.cssText = `
+      top: ${top}%;
+      width: ${width}px;
+      animation-delay: ${delay}s;
+      animation-duration: ${duration}s;
+      opacity: 0;
+    `;
+    container.appendChild(line);
+  }
+})();
+
+/* ── Lap timer animation ── */
+(function(){
+  const el = document.getElementById('lapTime');
+  const delta = document.getElementById('lapDelta');
+  const times = [
+    ['1:23.456', '▲ -0.312s'],
+    ['1:22.144', '▲ -0.892s'],
+    ['1:21.252', '▲ NEW BEST'],
+    ['1:21.789', '▼ +0.537s'],
+    ['1:21.003', '▲ NEW BEST'],
+  ];
+  let i = 0;
+  setInterval(() => {
+    i = (i + 1) % times.length;
+    el.style.opacity = '0';
+    delta.style.opacity = '0';
+    setTimeout(() => {
+      el.textContent = times[i][0];
+      delta.textContent = times[i][1];
+      delta.style.color = times[i][1].includes('▲') ? 'var(--neon-green)' : '#ff6b6b';
+      el.style.opacity = '1';
+      delta.style.opacity = '1';
+      el.style.transition = 'opacity .4s';
+      delta.style.transition = 'opacity .4s';
+    }, 300);
+  }, 2800);
+})();
+
+/* ── Intersection Observer for reveal ── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ── Counter animation ── */
+function animateCounter(el, target, duration = 1800){
+  let start = 0;
+  const step = (timestamp) => {
+    if(!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.floor(eased * target);
+    el.textContent = current.toLocaleString();
+    if(progress < 1) requestAnimationFrame(step);
+    else el.textContent = target.toLocaleString();
+  };
+  requestAnimationFrame(step);
+}
+
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      const target = parseInt(e.target.dataset.target);
+      animateCounter(e.target, target);
+      counterObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.stat-number[data-target]').forEach(el => counterObserver.observe(el));
+
+/* ── Booking form submit ── */
+function submitBooking(e){
+  e.preventDefault();
+  const btn = document.querySelector('.form-submit');
+  btn.innerHTML = '<span><i class="fa fa-spinner fa-spin"></i>&nbsp; Processing…</span>';
+  btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('successModal').classList.add('open');
+    btn.innerHTML = '<span><i class="fa fa-flag-checkered"></i>&nbsp; Confirm Booking</span>';
+    btn.disabled = false;
+    e.target.reset();
+  }, 1600);
+}
+
+function closeModal(){
+  document.getElementById('successModal').classList.remove('open');
+}
+
+document.getElementById('successModal').addEventListener('click', function(e){
+  if(e.target === this) closeModal();
+});
+
+/* ── Smooth active nav link on scroll ── */
+const sections = document.querySelectorAll('section[id], div.stats');
+const navLinks = document.querySelectorAll('.nav-links a');
+
+const activateNav = () => {
+  let current = '';
+  sections.forEach(s => {
+    if(window.scrollY >= s.offsetTop - 120) current = s.id || '';
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current ? 'var(--text-bright)' : '';
+  });
+};
+window.addEventListener('scroll', activateNav, { passive: true });
+
+/* ── Car wheel spin on hover ── */
+document.querySelectorAll('.car-card').forEach(card => {
+  const wheels = card.querySelectorAll('circle[r="7"]');
+  card.addEventListener('mouseenter', () => {
+    wheels.forEach(w => {
+      w.style.transform = 'rotate(360deg)';
+      w.style.transformOrigin = `${w.getAttribute('cx')}px ${w.getAttribute('cy')}px`;
+      w.style.transition = 'transform 0.4s linear';
+    });
+  });
+});
+
+/* ── Parallax hero ── */
+window.addEventListener('scroll', () => {
+  const hero = document.querySelector('.hero-content');
+  const scroll = window.scrollY;
+  if(scroll < window.innerHeight){
+    hero.style.transform = `translateY(${scroll * 0.18}px)`;
+    hero.style.opacity = 1 - scroll / 700;
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
