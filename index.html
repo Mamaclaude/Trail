@@ -124,6 +124,13 @@
       overflow: hidden;
       background: radial-gradient(ellipse 80% 60% at 50% 100%, #1a0000 0%, var(--bg-dark) 70%);
     }
+    .hero-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center 30%;
+      opacity: 0.22;
+      z-index: 0;
+      filter: saturate(1.3) contrast(1.1);
+    }
 
     /* checkered flag strip at bottom */
     .hero::after {
@@ -423,12 +430,25 @@
       overflow: hidden;
     }
 
-    /* F1 car SVG inline */
-    .car-svg-wrap {
-      position: relative; z-index: 2;
+    /* F1 car real image */
+    .car-img-wrap {
+      position: relative; z-index: 2; width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
       transition: transform var(--transition);
     }
-    .car-card:hover .car-svg-wrap { transform: scale(1.06) translateX(8px); }
+    .car-card:hover .car-img-wrap { transform: scale(1.06) translateX(6px); }
+    .car-real-img {
+      width: 100%; height: 200px; object-fit: cover; object-position: center;
+      display: block;
+      filter: drop-shadow(0 4px 16px rgba(0,0,0,.6));
+      transition: filter var(--transition);
+    }
+    .car-card:hover .car-real-img { filter: drop-shadow(0 8px 24px rgba(0,0,0,.8)) brightness(1.05); }
+    .car-img-overlay {
+      position: absolute; inset: 0; z-index: 3;
+      background: linear-gradient(to bottom, transparent 55%, rgba(0,0,0,.7) 100%);
+      pointer-events: none;
+    }
 
     .car-card-body {
       padding: 20px 22px 24px; position: relative; z-index: 2;
@@ -503,6 +523,15 @@
     .circuit-card:hover { transform: translateY(-6px); border-color: rgba(255,30,0,.4); box-shadow: 0 12px 40px rgba(255,30,0,.15); }
     .circuit-card:hover::after { opacity: .15; }
 
+    .circuit-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0.12;
+      filter: saturate(0.6);
+      transition: opacity var(--transition), filter var(--transition);
+      z-index: 0;
+    }
+    .circuit-card:hover .circuit-bg-img { opacity: 0.22; filter: saturate(1); }
+    .circuit-card > *:not(.circuit-bg-img) { position: relative; z-index: 1; }
     .circuit-flag { font-size: 2rem; margin-bottom: 10px; }
     .circuit-name {
       font-family: 'Orbitron', sans-serif; font-weight: 700;
@@ -958,6 +987,14 @@
 
 <!-- ══════════ HERO ══════════ -->
 <section class="hero" id="hero">
+  <!-- Real F1 race background -->
+  <img class="hero-bg-img" id="heroBgImg"
+    src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/2024_Bahrain_Grand_Prix_opening_lap.jpg/1280px-2024_Bahrain_Grand_Prix_opening_lap.jpg"
+    data-fallback1="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/2024_Monaco_Grand_Prix_opening_lap.jpg/1280px-2024_Monaco_Grand_Prix_opening_lap.jpg"
+    data-fallback2="https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/2023_Las_Vegas_Grand_Prix_start.jpg/1280px-2023_Las_Vegas_Grand_Prix_start.jpg"
+    alt="F1 Race Start"
+    onerror="var f=this.dataset.fallback1;if(f&&this.src!==f){this.src=f;this.removeAttribute('data-fallback1');}else if(this.dataset.fallback2){this.src=this.dataset.fallback2;this.removeAttribute('data-fallback2');}else{this.style.display='none';}">
+
   <canvas id="particleCanvas"></canvas>
 
   <!-- speed lines -->
@@ -1085,25 +1122,16 @@
 
     <!-- Red Bull RB20 -->
     <div class="car-card reveal" style="--card-accent:#dc2626;--card-glow:rgba(220,38,38,.25)">
-      <div class="car-card-art" style="background:linear-gradient(135deg,#0c1e4a 0%,#1e3a8a 100%)">
+      <div class="car-card-art" style="background:linear-gradient(135deg,#0c1e4a 0%,#1e3a8a 100%);padding:0">
         <div class="car-price-tag">from £4,200</div>
-        <div class="car-svg-wrap">
-          <svg width="240" height="80" viewBox="0 0 260 80" fill="none">
-            <rect x="8" y="10" width="28" height="5" rx="2" fill="#dc2626"/>
-            <rect x="12" y="6" width="20" height="4" rx="1" fill="#dc2626"/>
-            <path d="M30 32 L50 20 L190 20 L220 30 L230 42 L200 48 L60 48 L30 42 Z" fill="#1e3a8a"/>
-            <path d="M100 20 L115 10 L155 10 L168 20 Z" fill="#0f172a"/>
-            <path d="M60 42 L70 50 L190 50 L200 42 Z" fill="#1e40af"/>
-            <path d="M195 38 L235 34 L240 42 L238 46 L196 46 Z" fill="#dc2626"/>
-            <path d="M190 20 L235 28 L240 34 L235 34 L230 30 L195 26 Z" fill="#1e3a8a"/>
-            <path d="M110 18 Q135 8 160 18" stroke="#fbbf24" stroke-width="3" fill="none"/>
-            <circle cx="200" cy="53" r="13" fill="#111" stroke="#dc2626" stroke-width="2.5"/>
-            <circle cx="200" cy="53" r="7" fill="#222"/><circle cx="200" cy="53" r="3" fill="#dc2626"/>
-            <circle cx="70" cy="53" r="13" fill="#111" stroke="#dc2626" stroke-width="2.5"/>
-            <circle cx="70" cy="53" r="7" fill="#222"/><circle cx="70" cy="53" r="3" fill="#dc2626"/>
-            <path d="M90 20 L95 48" stroke="#dc2626" stroke-width="2" opacity=".8"/>
-            <path d="M140 10 L143 20" stroke="#fbbf24" stroke-width="2" opacity=".8"/>
-          </svg>
+        <div class="car-img-wrap">
+          <img class="car-real-img"
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Max_Verstappen_2024_Bahrain_Grand_Prix_%2853%29.jpg/800px-Max_Verstappen_2024_Bahrain_Grand_Prix_%2853%29.jpg"
+            data-fallback1="https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Max_Verstappen_2024_pre-season_testing.jpg/800px-Max_Verstappen_2024_pre-season_testing.jpg"
+            data-fallback2="https://www.formula1.com/content/dam/fom-website/manual/Misc/2024manual/2024LaunchImages/2024RedBullLaunch/GettyImages-2003034698.jpg"
+            alt="Red Bull RB20 - Max Verstappen 2024"
+            onerror="var f=this.dataset.fallback1;if(f&&this.src!==f){this.src=f;this.removeAttribute('data-fallback1');}else{this.style.display='none';}">
+          <div class="car-img-overlay"></div>
         </div>
       </div>
       <div class="car-card-body">
@@ -1120,25 +1148,15 @@
 
     <!-- Ferrari SF-24 -->
     <div class="car-card reveal" style="--card-accent:#dc2626;--card-glow:rgba(220,38,38,.3);transition-delay:.1s">
-      <div class="car-card-art" style="background:linear-gradient(135deg,#7f0000 0%,#dc2626 100%)">
+      <div class="car-card-art" style="background:linear-gradient(135deg,#7f0000 0%,#dc2626 100%);padding:0">
         <div class="car-price-tag">from £3,900</div>
-        <div class="car-svg-wrap">
-          <svg width="240" height="80" viewBox="0 0 260 80" fill="none">
-            <rect x="8" y="10" width="28" height="5" rx="2" fill="#7f0000"/>
-            <rect x="12" y="6" width="20" height="4" rx="1" fill="#7f0000"/>
-            <path d="M30 32 L50 20 L190 20 L220 30 L230 42 L200 48 L60 48 L30 42 Z" fill="#dc2626"/>
-            <path d="M100 20 L115 10 L155 10 L168 20 Z" fill="#7f0000"/>
-            <path d="M60 42 L70 50 L190 50 L200 42 Z" fill="#b91c1c"/>
-            <path d="M195 38 L235 34 L240 42 L238 46 L196 46 Z" fill="#7f0000"/>
-            <path d="M190 20 L235 28 L240 34 L235 34 L230 30 L195 26 Z" fill="#dc2626"/>
-            <path d="M110 18 Q135 8 160 18" stroke="#fbbf24" stroke-width="3" fill="none"/>
-            <circle cx="200" cy="53" r="13" fill="#111" stroke="#fbbf24" stroke-width="2.5"/>
-            <circle cx="200" cy="53" r="7" fill="#222"/><circle cx="200" cy="53" r="3" fill="#fbbf24"/>
-            <circle cx="70" cy="53" r="13" fill="#111" stroke="#fbbf24" stroke-width="2.5"/>
-            <circle cx="70" cy="53" r="7" fill="#222"/><circle cx="70" cy="53" r="3" fill="#fbbf24"/>
-            <path d="M120 20 L118 48" stroke="#fbbf24" stroke-width="1.5" opacity=".8"/>
-            <path d="M155 20 L153 48" stroke="#fbbf24" stroke-width="1.5" opacity=".8"/>
-          </svg>
+        <div class="car-img-wrap">
+          <img class="car-real-img"
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Carlos_Sainz_Jr._2024_Bahrain_Grand_Prix.jpg/800px-Carlos_Sainz_Jr._2024_Bahrain_Grand_Prix.jpg"
+            data-fallback1="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Charles_Leclerc_2024_Bahrain_Grand_Prix.jpg/800px-Charles_Leclerc_2024_Bahrain_Grand_Prix.jpg"
+            alt="Ferrari SF-24 - 2024 Season"
+            onerror="var f=this.dataset.fallback1;if(f&&this.src!==f){this.src=f;this.removeAttribute('data-fallback1');}else{this.style.display='none';}">
+          <div class="car-img-overlay"></div>
         </div>
       </div>
       <div class="car-card-body">
@@ -1155,24 +1173,15 @@
 
     <!-- Mercedes W15 -->
     <div class="car-card reveal" style="--card-accent:#2dd4bf;--card-glow:rgba(45,212,191,.25);transition-delay:.2s">
-      <div class="car-card-art" style="background:linear-gradient(135deg,#0f2c2c 0%,#1a4a4a 100%)">
+      <div class="car-card-art" style="background:linear-gradient(135deg,#0f2c2c 0%,#1a4a4a 100%);padding:0">
         <div class="car-price-tag">from £3,800</div>
-        <div class="car-svg-wrap">
-          <svg width="240" height="80" viewBox="0 0 260 80" fill="none">
-            <rect x="8" y="10" width="28" height="5" rx="2" fill="#2dd4bf"/>
-            <rect x="12" y="6" width="20" height="4" rx="1" fill="#2dd4bf"/>
-            <path d="M30 32 L50 20 L190 20 L220 30 L230 42 L200 48 L60 48 L30 42 Z" fill="#94a3b8"/>
-            <path d="M100 20 L115 10 L155 10 L168 20 Z" fill="#1e293b"/>
-            <path d="M60 42 L70 50 L190 50 L200 42 Z" fill="#64748b"/>
-            <path d="M195 38 L235 34 L240 42 L238 46 L196 46 Z" fill="#2dd4bf"/>
-            <path d="M190 20 L235 28 L240 34 L235 34 L230 30 L195 26 Z" fill="#94a3b8"/>
-            <path d="M110 18 Q135 8 160 18" stroke="#fff" stroke-width="3" fill="none"/>
-            <circle cx="200" cy="53" r="13" fill="#111" stroke="#2dd4bf" stroke-width="2.5"/>
-            <circle cx="200" cy="53" r="7" fill="#222"/><circle cx="200" cy="53" r="3" fill="#2dd4bf"/>
-            <circle cx="70" cy="53" r="13" fill="#111" stroke="#2dd4bf" stroke-width="2.5"/>
-            <circle cx="70" cy="53" r="7" fill="#222"/><circle cx="70" cy="53" r="3" fill="#2dd4bf"/>
-            <path d="M130 20 L130 48" stroke="#2dd4bf" stroke-width="2" opacity=".9"/>
-          </svg>
+        <div class="car-img-wrap">
+          <img class="car-real-img"
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Lewis_Hamilton_2024_Bahrain_Grand_Prix.jpg/800px-Lewis_Hamilton_2024_Bahrain_Grand_Prix.jpg"
+            data-fallback1="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/George_Russell_2024_Bahrain_Grand_Prix.jpg/800px-George_Russell_2024_Bahrain_Grand_Prix.jpg"
+            alt="Mercedes W15 - 2024 Season"
+            onerror="var f=this.dataset.fallback1;if(f&&this.src!==f){this.src=f;this.removeAttribute('data-fallback1');}else{this.style.display='none';}">
+          <div class="car-img-overlay"></div>
         </div>
       </div>
       <div class="car-card-body">
@@ -1189,25 +1198,15 @@
 
     <!-- McLaren MCL38 -->
     <div class="car-card reveal" style="--card-accent:#ea580c;--card-glow:rgba(234,88,12,.3);transition-delay:.3s">
-      <div class="car-card-art" style="background:linear-gradient(135deg,#431407 0%,#ea580c 100%)">
+      <div class="car-card-art" style="background:linear-gradient(135deg,#431407 0%,#ea580c 100%);padding:0">
         <div class="car-price-tag">from £4,100</div>
-        <div class="car-svg-wrap">
-          <svg width="240" height="80" viewBox="0 0 260 80" fill="none">
-            <rect x="8" y="10" width="28" height="5" rx="2" fill="#1e3a8a"/>
-            <rect x="12" y="6" width="20" height="4" rx="1" fill="#1e3a8a"/>
-            <path d="M30 32 L50 20 L190 20 L220 30 L230 42 L200 48 L60 48 L30 42 Z" fill="#ea580c"/>
-            <path d="M100 20 L115 10 L155 10 L168 20 Z" fill="#431407"/>
-            <path d="M60 42 L70 50 L190 50 L200 42 Z" fill="#c2410c"/>
-            <path d="M195 38 L235 34 L240 42 L238 46 L196 46 Z" fill="#1e3a8a"/>
-            <path d="M190 20 L235 28 L240 34 L235 34 L230 30 L195 26 Z" fill="#ea580c"/>
-            <path d="M110 18 Q135 8 160 18" stroke="#fff" stroke-width="3" fill="none"/>
-            <circle cx="200" cy="53" r="13" fill="#111" stroke="#ea580c" stroke-width="2.5"/>
-            <circle cx="200" cy="53" r="7" fill="#222"/><circle cx="200" cy="53" r="3" fill="#ea580c"/>
-            <circle cx="70" cy="53" r="13" fill="#111" stroke="#ea580c" stroke-width="2.5"/>
-            <circle cx="70" cy="53" r="7" fill="#222"/><circle cx="70" cy="53" r="3" fill="#ea580c"/>
-            <path d="M110 20 L108 48" stroke="#1e3a8a" stroke-width="3" opacity=".8"/>
-            <path d="M160 20 L158 48" stroke="#1e3a8a" stroke-width="3" opacity=".8"/>
-          </svg>
+        <div class="car-img-wrap">
+          <img class="car-real-img"
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Lando_Norris_2024_Bahrain_Grand_Prix.jpg/800px-Lando_Norris_2024_Bahrain_Grand_Prix.jpg"
+            data-fallback1="https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Oscar_Piastri_2024_Bahrain_Grand_Prix.jpg/800px-Oscar_Piastri_2024_Bahrain_Grand_Prix.jpg"
+            alt="McLaren MCL38 - 2024 Season"
+            onerror="var f=this.dataset.fallback1;if(f&&this.src!==f){this.src=f;this.removeAttribute('data-fallback1');}else{this.style.display='none';}">
+          <div class="car-img-overlay"></div>
         </div>
       </div>
       <div class="car-card-body">
@@ -1224,25 +1223,15 @@
 
     <!-- Aston Martin AMR24 -->
     <div class="car-card reveal" style="--card-accent:#34d399;--card-glow:rgba(52,211,153,.25);transition-delay:.4s">
-      <div class="car-card-art" style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%)">
+      <div class="car-card-art" style="background:linear-gradient(135deg,#022c22 0%,#064e3b 100%);padding:0">
         <div class="car-price-tag">from £3,700</div>
-        <div class="car-svg-wrap">
-          <svg width="240" height="80" viewBox="0 0 260 80" fill="none">
-            <rect x="8" y="10" width="28" height="5" rx="2" fill="#34d399"/>
-            <rect x="12" y="6" width="20" height="4" rx="1" fill="#34d399"/>
-            <path d="M30 32 L50 20 L190 20 L220 30 L230 42 L200 48 L60 48 L30 42 Z" fill="#064e3b"/>
-            <path d="M100 20 L115 10 L155 10 L168 20 Z" fill="#022c22"/>
-            <path d="M60 42 L70 50 L190 50 L200 42 Z" fill="#065f46"/>
-            <path d="M195 38 L235 34 L240 42 L238 46 L196 46 Z" fill="#34d399"/>
-            <path d="M190 20 L235 28 L240 34 L235 34 L230 30 L195 26 Z" fill="#064e3b"/>
-            <path d="M110 18 Q135 8 160 18" stroke="#34d399" stroke-width="3" fill="none"/>
-            <circle cx="200" cy="53" r="13" fill="#111" stroke="#34d399" stroke-width="2.5"/>
-            <circle cx="200" cy="53" r="7" fill="#222"/><circle cx="200" cy="53" r="3" fill="#34d399"/>
-            <circle cx="70" cy="53" r="13" fill="#111" stroke="#34d399" stroke-width="2.5"/>
-            <circle cx="70" cy="53" r="7" fill="#222"/><circle cx="70" cy="53" r="3" fill="#34d399"/>
-            <path d="M120 20 L116 48" stroke="#34d399" stroke-width="2" opacity=".7"/>
-            <path d="M155 20 L151 48" stroke="#34d399" stroke-width="2" opacity=".7"/>
-          </svg>
+        <div class="car-img-wrap">
+          <img class="car-real-img"
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Fernando_Alonso_2024_Bahrain_Grand_Prix.jpg/800px-Fernando_Alonso_2024_Bahrain_Grand_Prix.jpg"
+            data-fallback1="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Lance_Stroll_2024_Bahrain_Grand_Prix.jpg/800px-Lance_Stroll_2024_Bahrain_Grand_Prix.jpg"
+            alt="Aston Martin AMR24 - 2024 Season"
+            onerror="var f=this.dataset.fallback1;if(f&&this.src!==f){this.src=f;this.removeAttribute('data-fallback1');}else{this.style.display='none';}">
+          <div class="car-img-overlay"></div>
         </div>
       </div>
       <div class="car-card-body">
@@ -1272,6 +1261,7 @@
 
     <!-- Monaco -->
     <div class="circuit-card reveal">
+      <img class="circuit-bg-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/2024_Monaco_Grand_Prix_opening_lap.jpg/800px-2024_Monaco_Grand_Prix_opening_lap.jpg" alt="Monaco" onerror="this.style.display='none'">
       <div class="circuit-flag">🇲🇨</div>
       <svg class="circuit-svg" width="120" height="70" viewBox="0 0 120 70">
         <path d="M10 60 L10 20 Q10 10 20 10 L60 10 Q90 10 100 25 L110 40 Q115 50 105 58 L80 62 L40 65 Q20 65 10 60 Z" stroke="rgba(255,30,0,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -1287,6 +1277,7 @@
 
     <!-- Silverstone -->
     <div class="circuit-card reveal" style="transition-delay:.1s">
+      <img class="circuit-bg-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/2024_British_Grand_Prix_opening_lap.jpg/800px-2024_British_Grand_Prix_opening_lap.jpg" alt="Silverstone" onerror="this.style.display='none'">
       <div class="circuit-flag">🇬🇧</div>
       <svg class="circuit-svg" width="120" height="70" viewBox="0 0 120 70">
         <path d="M20 55 L10 40 L15 20 L35 10 L65 12 L95 10 L110 22 L108 40 L95 58 L65 60 L40 62 Z" stroke="rgba(255,30,0,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -1302,6 +1293,7 @@
 
     <!-- Monza -->
     <div class="circuit-card reveal" style="transition-delay:.2s">
+      <img class="circuit-bg-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/2024_Italian_Grand_Prix_opening_lap.jpg/800px-2024_Italian_Grand_Prix_opening_lap.jpg" alt="Monza" onerror="this.style.display='none'">
       <div class="circuit-flag">🇮🇹</div>
       <svg class="circuit-svg" width="120" height="70" viewBox="0 0 120 70">
         <path d="M15 50 L12 25 L30 10 L90 10 L108 25 L108 50 L90 62 L30 62 Z M30 10 L30 62 M90 10 L90 62" stroke="rgba(255,30,0,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -1317,6 +1309,7 @@
 
     <!-- Spa -->
     <div class="circuit-card reveal" style="transition-delay:.3s">
+      <img class="circuit-bg-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/2023_Belgian_Grand_Prix_opening_lap.jpg/800px-2023_Belgian_Grand_Prix_opening_lap.jpg" alt="Spa-Francorchamps" onerror="this.style.display='none'">
       <div class="circuit-flag">🇧🇪</div>
       <svg class="circuit-svg" width="120" height="70" viewBox="0 0 120 70">
         <path d="M15 55 L10 30 L25 12 L50 8 L75 15 L100 8 L112 25 L110 45 L95 58 L70 62 L45 60 L30 58 Z" stroke="rgba(255,30,0,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -1332,6 +1325,7 @@
 
     <!-- Suzuka -->
     <div class="circuit-card reveal" style="transition-delay:.4s">
+      <img class="circuit-bg-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/2024_Japanese_Grand_Prix_opening_lap.jpg/800px-2024_Japanese_Grand_Prix_opening_lap.jpg" alt="Suzuka" onerror="this.style.display='none'">
       <div class="circuit-flag">🇯🇵</div>
       <svg class="circuit-svg" width="120" height="70" viewBox="0 0 120 70">
         <path d="M20 55 L12 35 L20 15 L45 8 L65 20 L60 40 L75 45 L100 30 L110 45 L95 60 L65 62 L40 62 Z M45 8 L50 30 L65 20" stroke="rgba(255,30,0,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>
